@@ -20,6 +20,12 @@ export const caseStudyInput = z.object({
 	role: z.string().min(1),
 	org: z.string().min(1),
 	description: z.string().min(1),
+	url: z
+		.string()
+		.trim()
+		.url()
+		.regex(/^https?:\/\//i, "Use an http(s) link")
+		.nullish(),
 	tags: z.array(z.string()),
 	stats: z.array(caseStatInput).length(3),
 	featured: z.boolean().default(false),

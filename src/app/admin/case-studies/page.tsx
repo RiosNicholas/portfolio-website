@@ -29,6 +29,7 @@ import {
 	toDateForm,
 } from "~/lib/dates";
 import { useAnimationsEnabled } from "~/lib/use-animations-enabled";
+import { caseStudyInput } from "~/server/api/schemas/case-study";
 import { api } from "~/trpc/react";
 
 type StatForm = { k: string; v: string };
@@ -42,6 +43,7 @@ type CaseStudyRow = DateFields & {
 	role: string;
 	org: string;
 	description: string;
+	url: string | null;
 	tags: string[];
 	stats: unknown;
 	featured: boolean;
@@ -58,6 +60,7 @@ type FormState = {
 	role: string;
 	org: string;
 	description: string;
+	url: string;
 	tags: string;
 	stats: [StatForm, StatForm, StatForm];
 	featured: boolean;
@@ -80,6 +83,7 @@ const emptyForm: FormState = {
 	role: "",
 	org: "",
 	description: "",
+	url: "",
 	tags: "",
 	stats: [
 		{ k: "", v: "" },
@@ -118,6 +122,7 @@ export default function AdminCaseStudiesPage() {
 			role: row.role,
 			org: row.org,
 			description: row.description,
+			url: row.url ?? "",
 			tags: row.tags.join(", "),
 			stats: [
 				stats[0] ?? { k: "", v: "" },
@@ -202,6 +207,7 @@ export default function AdminCaseStudiesPage() {
 			role: form.role.trim(),
 			org: form.org.trim(),
 			description: form.description.trim(),
+			url: form.url.trim() || null,
 			tags: form.tags
 				.split(",")
 				.map((t) => t.trim())
@@ -215,6 +221,10 @@ export default function AdminCaseStudiesPage() {
 		}
 		if (payload.stats.some((s) => !s.k || !s.v)) {
 			setError("All 3 stats need both a label and a value.");
+			return;
+		}
+		if (!caseStudyInput.shape.url.safeParse(payload.url).success) {
+			setError("Link must be a full http(s) URL.");
 			return;
 		}
 		if (form.originalId) {
@@ -325,6 +335,20 @@ export default function AdminCaseStudiesPage() {
 								setForm((f) => ({ ...f, description: e.target.value }))
 							}
 							value={form.description}
+						/>
+					</AdminField>
+					<AdminField
+						className="sm:col-span-2"
+						hint="Optional. Links the project title."
+						htmlFor="url"
+						label="Link"
+					>
+						<AdminInput
+							id="url"
+							onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
+							placeholder="https://"
+							type="url"
+							value={form.url}
 						/>
 					</AdminField>
 					<AdminField

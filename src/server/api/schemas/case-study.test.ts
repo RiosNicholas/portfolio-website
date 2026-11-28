@@ -37,6 +37,14 @@ describe("caseStudyInput", () => {
 		).toBe(false);
 	});
 
+	it("only accepts an http(s) link", () => {
+		const parses = (url: string) =>
+			caseStudyInput.safeParse({ ...base, url }).success;
+		expect(parses("https://example.com")).toBe(true);
+		expect(parses("javascript:alert(1)")).toBe(false);
+		expect(parses("example.com")).toBe(false);
+	});
+
 	it("keeps the start year inside 1900 to 2100", () => {
 		expect(caseStudyInput.safeParse({ ...base, startYear: 1900 }).success).toBe(
 			true,

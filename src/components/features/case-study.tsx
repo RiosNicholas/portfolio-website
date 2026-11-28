@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { MediaFigure } from "~/components/ui/media-figure";
 import { Reveal } from "~/components/ui/reveal";
 import { caseTitle, keyFigure } from "~/lib/case-study";
@@ -29,7 +30,20 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
 						className="m-0 font-semibold text-xl md:text-2xl"
 						id={`${study.id}-title`}
 					>
-						{caseTitle(study)}
+						{study.url ? (
+							<a
+								className="inline-flex items-start gap-2 text-ink no-underline hover:text-brand-strong"
+								href={study.url}
+								rel="noopener noreferrer"
+								target="_blank"
+							>
+								{caseTitle(study)}
+								<ArrowUpRight aria-hidden className="mt-1 size-5 shrink-0" />
+								<span className="sr-only">(opens in a new tab)</span>
+							</a>
+						) : (
+							caseTitle(study)
+						)}
 					</h2>
 					{dates && (
 						<p className="m-0 shrink-0 text-ink-muted text-sm">{dates}</p>

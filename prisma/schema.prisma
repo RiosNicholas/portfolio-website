@@ -47,6 +47,7 @@ model CaseStudy {
     role        String
     org         String
     description String
+    url         String?
     tags        String[]
     stats       Json // CaseStat[] ({k,v}); exactly-3 invariant enforced by Zod in the router input, not the DB
     featured    Boolean  @default(false)
