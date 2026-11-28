@@ -7,11 +7,9 @@ export function caseTitle(study: CaseStudy) {
 	return `${study.title ?? ""}${study.titleEm ?? ""}${study.titleSuffix ?? ""}`.trim();
 }
 
-// A date ends in a year or a year range, optionally after words ("Nov '23",
-// "May 2024", "Shipped 2024", "2023 - present"). "2000+" or "2024 hours saved"
-// do not end in a year, so they still count as quantities.
-const DATE_LIKE =
-	/'\d{2}\b|(^|\s)(19|20)\d{2}(\s*[-–]\s*(\S+\s+)?((19|20)\d{2}|present))?$/i;
+// Any standalone year is a date ("May 2024", "2023-24", "Nov '23"), unless a
+// "+" or a lowercase unit follows it ("2000+", "2024 hours saved").
+const DATE_LIKE = /['’]\d{2}\b|\b(19|20)\d{2}\b(?!\+|\s+[a-z])/;
 
 /**
  * The one figure worth showing large: the first stat whose value is a real
