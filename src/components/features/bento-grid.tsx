@@ -150,10 +150,12 @@ export function BentoGrid({
 		<Reveal className="mt-8 grid auto-rows-min grid-cols-2 gap-3 md:mt-10 md:auto-rows-[minmax(9rem,auto)] md:grid-cols-6">
 			{/* Location. A large globe centered on the card's bottom-right
 			    corner, so only its top-left quarter (North America) pokes in.
-			    --globe sets its size and the insets are half of it, so the
-			    framing holds at every breakpoint. On phones the card gets the
-			    full row and the globe scales with it. From md to lg the text
-			    sits at the top to clear it. */}
+			    The pin rises about 0.21 of the globe's size above that corner,
+			    so a size that only follows the width pushes it out the top of
+			    a wide, short card. Phones cap it by the card's height (320%
+			    puts the pin about a third of the way down). The tall cards
+			    from md up size it to clear the text: fixed under it until lg,
+			    then by width beside it. */}
 			<div className={cn(CELL_CLASS, "col-span-2")}>
 				<div className="relative z-10 flex h-full flex-col justify-between gap-5 md:justify-start md:pb-28 lg:justify-between lg:pb-0">
 					<CellLabel>Based in</CellLabel>
@@ -167,7 +169,7 @@ export function BentoGrid({
 					</div>
 				</div>
 				<Globe
-					className="absolute -right-[calc(var(--globe)/2)] -bottom-[calc(var(--globe)/2)] size-(--globe) [--globe:150cqw] md:[--globe:300px] lg:[--globe:600px]"
+					className="translate-1/2 absolute right-0 bottom-0 aspect-square h-(--globe) [--globe:min(150cqw,320%)] md:[--globe:300px] lg:[--globe:150cqw]"
 					markers={JERSEY_CITY_MARKERS}
 				/>
 			</div>

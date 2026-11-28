@@ -119,8 +119,7 @@ small `hover:-translate-y-1` on cards.
 **Sizing to a card** - when something on phones has to fill its card, size
 it with container query units (`cqw`) off a `@container` parent, not with
 `vw` guesses or fixed pixels. Bento cells are containers for this reason.
-Derive related values from one variable instead of repeating numbers (the
-globe's insets are `calc(var(--globe) / 2)`).
+Derive related values from one variable instead of repeating numbers.
 
 **Theme** - follows OS `prefers-color-scheme` on first load, toggled via
 `src/components/theme/theme-toggle.tsx`, persisted to `localStorage`.
