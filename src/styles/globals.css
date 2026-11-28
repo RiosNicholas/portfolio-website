@@ -374,7 +374,8 @@
 :root[data-custom-cursor="on"] body,
 :root[data-custom-cursor="on"] a,
 :root[data-custom-cursor="on"] button,
-:root[data-custom-cursor="on"] [role="button"] {
+:root[data-custom-cursor="on"] [role="button"],
+:root[data-custom-cursor="on"] summary {
 	cursor: none;
 }
 
