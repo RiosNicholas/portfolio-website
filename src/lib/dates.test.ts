@@ -43,6 +43,23 @@ describe("formatDateRange", () => {
 		);
 	});
 
+	it("shows a single date when the start and end are the same", () => {
+		expect(
+			formatDateRange(
+				range({ startYear: 2023, startMonth: 12, endYear: 2023, endMonth: 12 }),
+			),
+		).toBe("Dec 2023");
+		expect(formatDateRange(range({ startYear: 2021, endYear: 2021 }))).toBe(
+			"2021",
+		);
+	});
+
+	it("keeps a range when the start and end differ in precision", () => {
+		expect(
+			formatDateRange(range({ startYear: 2023, endYear: 2023, endMonth: 6 })),
+		).toBe("2023 - Jun 2023");
+	});
+
 	it("returns an empty string when there is no start", () => {
 		expect(formatDateRange(range({ startYear: null }))).toBe("");
 	});
