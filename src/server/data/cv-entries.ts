@@ -4,7 +4,7 @@ import { db } from "~/server/db";
 
 export const getCvEntries = unstable_cache(
 	async () => sortByDate(await db.cvEntry.findMany()),
-	["cv-entries:all:v4"],
+	["cv-entries:all:v5"],
 	{ tags: ["cv-entries"] },
 );
 
