@@ -191,7 +191,8 @@ Plain CSS animations are throttled via `:root[data-motion="low"] *` and the
   one key stat, and the tags as pill chips on `surface-raised`.
 - **CV** (`AboutBio`) - on `/about`, each section (Summary, Experience,
   Education, Awards, Activities, Certifications) is a stacked band inside the
-  `max-w-5xl` column. At `lg` the heading sits in a 3 + 9 sticky rail like
+  `.shell` column, so its right edge lines up with the hero button. Summary
+  is capped at `max-w-prose`. At `lg` the heading sits in a 3 + 9 sticky rail like
   the projects index; below `lg` it sits above the content. Empty sections
   are hidden. Rows keep the right-aligned date column on wide layouts.
   Certificates are grouped under their `where` (the issuer), in order of the
