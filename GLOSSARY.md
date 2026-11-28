@@ -13,7 +13,7 @@ One dated line of background on the About page, belonging to exactly one CV sect
 _Avoid_: Resume item, timeline item
 
 **CV section**:
-A heading that groups CV entries: Experience, Education, Activities, or Awards & certifications.
+A heading that groups CV entries: Experience, Education, Activities, Awards, or Certifications.
 _Avoid_: Category (in prose)
 
 **Resume**:
