@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+
+import type { CaseStudy } from "../../generated/prisma";
+import { caseTitle, keyFigure } from "./case-study";
+
+const study = (fields: Partial<CaseStudy>) => fields as CaseStudy;
+
+describe("caseTitle", () => {
+	it("joins the title parts and trims the result", () => {
+		expect(
+			caseTitle(
+				study({ title: "Agentic ", titleEm: "research", titleSuffix: " " }),
+			),
+		).toBe("Agentic research");
+	});
+
+	it("skips missing parts", () => {
+		expect(
+			caseTitle(
+				study({ title: "Accountabuddy", titleEm: null, titleSuffix: null }),
+			),
+		).toBe("Accountabuddy");
+	});
+});
+
+describe("keyFigure", () => {
+	it("picks the first quantity, skipping dates and labels", () => {
+		const figure = keyFigure(
+			study({
+				stats: [
+					{ k: "Period", v: "Nov '23 - May '24" },
+					{ k: "Team", v: "Solo" },
+					{ k: "Productivity", v: "+40% productivity" },
+					{ k: "Users", v: "500+" },
+				],
+			}),
+		);
+
+		expect(figure).toEqual({ k: "Productivity", v: "+40% productivity" });
+	});
+
+	it("skips a stat that is only a year", () => {
+		const figure = keyFigure(
+			study({
+				stats: [
+					{ k: "Launched", v: "2024" },
+					{ k: "Tracks", v: "44,894 tracks" },
+				],
+			}),
+		);
+
+		expect(figure).toEqual({ k: "Tracks", v: "44,894 tracks" });
+	});
+
+	it("returns undefined when no stat is a quantity", () => {
+		expect(
+			keyFigure(
+				study({
+					stats: [
+						{ k: "Role", v: "Lead" },
+						{ k: "Period", v: "2023 - 2024" },
+					],
+				}),
+			),
+		).toBeUndefined();
+	});
+});
