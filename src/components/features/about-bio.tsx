@@ -46,8 +46,9 @@ const CERT_PREVIEW = 3;
 function Certifications({ entries }: { entries: CvEntry[] }) {
 	// Entries arrive newest first, so issuers keep the order of their newest certificate.
 	const issuers = new Map<string, CvEntry[]>();
+	// Group on the whole `where` so an issuer's location is still shown.
 	for (const entry of entries) {
-		const [issuer = entry.where] = entry.where.split(" · ");
+		const issuer = entry.where.trim();
 		issuers.set(issuer, [...(issuers.get(issuer) ?? []), entry]);
 	}
 	const cert = (entry: CvEntry) => (
@@ -62,7 +63,7 @@ function Certifications({ entries }: { entries: CvEntry[] }) {
 	);
 
 	return (
-		<div className="flex flex-col">
+		<>
 			{[...issuers].map(([issuer, certs]) => (
 				<div className="border-border border-t py-4" key={issuer}>
 					<h3 className="m-0 font-semibold text-ink-muted">{issuer}</h3>
@@ -75,7 +76,7 @@ function Certifications({ entries }: { entries: CvEntry[] }) {
 								className={cn(
 									textLinkClass,
 									// Last so "Show fewer" sits under the list it collapses.
-									"order-last block w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden",
+									"order-last block w-fit cursor-pointer [&::-webkit-details-marker]:hidden",
 								)}
 							>
 								<span className="group-open:hidden">
@@ -90,11 +91,10 @@ function Certifications({ entries }: { entries: CvEntry[] }) {
 					)}
 				</div>
 			))}
-		</div>
+		</>
 	);
 }
 
-// On wide layouts the heading rail sticks while its content scrolls past.
 function CvSection({
 	id,
 	heading,

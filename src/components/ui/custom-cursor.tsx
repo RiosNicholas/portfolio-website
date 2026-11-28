@@ -64,7 +64,7 @@ const DOT_TRANSITION_REDUCED = { opacity: { duration: 0 } } as const;
 // Single combined selector so hit-testing is one tree walk instead of three
 // - classify the returned element afterwards by inspecting it.
 const HIT_TARGET_SELECTOR =
-	"a, button, [role=button], [data-cursor=photo], p, h1, h2, h3, h4, h5, h6";
+	"a, button, summary, [role=button], [data-cursor=photo], p, h1, h2, h3, h4, h5, h6";
 
 function classifyHitTarget(hit: Element | null): CursorVariant {
 	if (!hit) return "default";
@@ -72,7 +72,10 @@ function classifyHitTarget(hit: Element | null): CursorVariant {
 
 	const tag = hit.tagName;
 	const isLink =
-		tag === "A" || tag === "BUTTON" || hit.getAttribute("role") === "button";
+		tag === "A" ||
+		tag === "BUTTON" ||
+		tag === "SUMMARY" ||
+		hit.getAttribute("role") === "button";
 
 	return isLink ? "link" : "text";
 }
