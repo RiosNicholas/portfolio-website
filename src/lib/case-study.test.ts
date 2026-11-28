@@ -64,4 +64,52 @@ describe("keyFigure", () => {
 			),
 		).toBeUndefined();
 	});
+
+	it.each([
+		"2000+",
+		"2024 hours saved",
+		"1999 downloads",
+		"2000%",
+	])("keeps a quantity that contains a year-like number: %s", (v) => {
+		expect(keyFigure(study({ stats: [{ k: "Users", v }] }))).toEqual({
+			k: "Users",
+			v,
+		});
+	});
+
+	it.each([
+		"2024",
+		"2023 - 2024",
+		"2023-2024",
+		"2021 - Present",
+		"May 2024",
+		"Nov 2023 - May 2024",
+		"Nov '23",
+		"Nov '23 - May '24",
+		"Shipped 2024",
+		"Presented 2023",
+		"2021 – present",
+		"2021 - now",
+		"2023-24",
+		"2023/2024",
+		"2024-05",
+		"05/2024",
+		"Q3-2024",
+		"(2024)",
+		"May 2024 (3 months)",
+		"Nov ’23",
+		"2024 to present",
+		"2019 onwards",
+	])("skips the date %s", (v) => {
+		expect(
+			keyFigure(
+				study({
+					stats: [
+						{ k: "Period", v },
+						{ k: "Users", v: "500+" },
+					],
+				}),
+			),
+		).toEqual({ k: "Users", v: "500+" });
+	});
 });
