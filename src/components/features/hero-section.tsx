@@ -8,7 +8,7 @@ import { cn } from "~/lib/utils";
 
 // Read across one loop, the phrases and the employer line under them make
 // one sentence: "Software Engineer building web applications, component
-// libraries, developer tools, and agentic AI tooling @JPMorganChase."
+// libraries, developer tools, and agentic AI at JPMorganChase."
 const building = [
 	"web applications,",
 	"component libraries,",
