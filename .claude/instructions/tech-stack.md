@@ -77,7 +77,6 @@ Tailwind v4 for styling.
   localStorage.
 - **cobe** for the WebGL globe (`src/components/ui/globe.tsx`), used in
   the home bento grid.
-- **@vercel/blob** is installed but not used anywhere in `src/`.
 
 ## Tooling
 
