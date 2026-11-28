@@ -10,13 +10,18 @@ npm run build        # Production build
 npm run check        # Lint/format with Biome
 npm run check:write  # Auto-fix lint/format issues
 npm run typecheck    # TypeScript type check (no emit)
+npm test             # Vitest unit tests, no database needed
+npm run test:watch   # Vitest in watch mode
+npm run test:e2e     # Playwright tests, setup in README "Testing"
 
 npm run db:push      # Push Prisma schema changes to DB
-npm run db:generate  # Run migrations in dev
+npm run db:generate  # Create and apply a migration in dev
+npm run db:migrate   # Apply committed migrations
 npm run db:studio    # Open Prisma Studio GUI
+npm run auth:hash    # Hash an admin password
 ```
 
-No test suite is configured.
+Unit tests sit next to their source as `src/**/*.test.ts`. Browser tests live in `e2e/`. CI (`.github/workflows/ci.yml`) runs on pull requests and pushes to `main`.
 
 ## Architecture
 
@@ -24,7 +29,7 @@ This is a **T3 Stack** portfolio site (Next.js 15 App Router, React 19, tRPC 11,
 
 ### Routing & Pages
 
-Pages live in `src/app/` and follow Next.js App Router conventions. Public routes: `/`, `/about`, `/projects` (`/work` redirects there). Admin: `/admin/**` (gated) and `/auth/login`.
+Pages live in `src/app/` and follow Next.js App Router conventions. Public routes: `/`, `/about`, `/projects` (`/work` redirects there), `/writing`, `/writing/[slug]` and `/resume`. Admin: `/admin/**` (gated) and `/auth/login`.
 
 ### Component Hierarchy
 
@@ -41,7 +46,7 @@ Features are composed in pages; layout components provide scaffolding; UI compon
 
 ### Content
 
-Case studies, endorsements, CV entries, skills and languages are Prisma models in Postgres, read through `unstable_cache`-wrapped functions in `src/server/data/` and edited via `/admin`. Mutations call `revalidateTag()`. Only low-churn config (nav/profile links, `siteUrl`, JSON-LD) lives in `src/lib/site-links.ts` and `src/lib/structured-data.ts`.
+Case studies, endorsements, CV entries, skills, languages, articles, mentions and the profile are Prisma models in Postgres, read through `unstable_cache`-wrapped functions in `src/server/data/` and edited via `/admin`. Mutations call `revalidateTag()`. Only low-churn config (nav/profile links, `siteUrl`, JSON-LD) lives in `src/lib/site-links.ts` and `src/lib/structured-data.ts`.
 
 ### API Layer
 
