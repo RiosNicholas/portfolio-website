@@ -155,11 +155,9 @@ function getPalette(): Palette {
  * the per-frame loop. Merging them would re-create the globe - and re-nest
  * cobe's wrapper - on every runtime motion-preference flip.
  *
- * On-screen zoom is owned by the consumer's `size-*`/inset classes, not by
- * this component: sphere radius = `0.4 × canvas px`, sphere center in cell
- * coordinates = `(cellWidth + right − size/2, cellHeight + bottom − size/2)`.
- * Grow `size` and both insets together (insets by half the size delta) to
- * zoom in without shifting the composition. Do not reach for cobe's `scale`
+ * On-screen zoom is owned by the consumer's size and position classes, not
+ * by this component: sphere radius = `0.4 × canvas px`, sphere center =
+ * canvas center. Do not reach for cobe's `scale`
  * or `offset` options for this - `scale` cuts the sphere at a hard
  * canvas-edge line above ~1.25 (the glow above ~1.09), which shows up as a
  * straight line across the globe since the canvas sits inside the card

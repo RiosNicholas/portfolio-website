@@ -36,9 +36,8 @@ function YearsCell({ years }: { years: string }) {
 		<div className={cn(CELL_CLASS, "col-span-1 md:col-span-2")}>
 			<CellLabel>Experience</CellLabel>
 			<div>
-				{/* Phones: the number scales with the card so "3 yrs" spans its
-				    width. */}
-				<div className="font-semibold text-display text-ink max-md:text-[80cqw] max-md:leading-none">
+				{/* The number scales with the card at every width. */}
+				<div className="font-semibold text-[45cqw] text-ink leading-none">
 					{years === "<1" ? years : <NumberTicker value={Number(years)} />}
 					<sup className="ml-1 align-super font-medium text-ink-muted text-xl tracking-tight md:text-2xl">
 						yrs
@@ -151,10 +150,12 @@ export function BentoGrid({
 		<Reveal className="mt-8 grid auto-rows-min grid-cols-2 gap-3 md:mt-10 md:auto-rows-[minmax(9rem,auto)] md:grid-cols-6">
 			{/* Location. A large globe centered on the card's bottom-right
 			    corner, so only its top-left quarter (North America) pokes in.
-			    --globe sets its size and the insets are half of it, so the
-			    framing holds at every breakpoint. On phones the card gets the
-			    full row and the globe scales with it. From md to lg the text
-			    sits at the top to clear it. */}
+			    The pin rises about 0.21 of the globe's size above that corner,
+			    so a size that only follows the width pushes it out the top of
+			    a wide, short card. Phones cap it by the card's height (320%
+			    puts the pin about a third of the way down). The tall cards
+			    from md up size it to clear the text: fixed under it until lg,
+			    then by width beside it. */}
 			<div className={cn(CELL_CLASS, "col-span-2")}>
 				<div className="relative z-10 flex h-full flex-col justify-between gap-5 md:justify-start md:pb-28 lg:justify-between lg:pb-0">
 					<CellLabel>Based in</CellLabel>
@@ -168,7 +169,7 @@ export function BentoGrid({
 					</div>
 				</div>
 				<Globe
-					className="absolute -right-[calc(var(--globe)/2)] -bottom-[calc(var(--globe)/2)] size-(--globe) [--globe:150cqw] md:[--globe:300px] lg:[--globe:600px]"
+					className="translate-1/2 absolute right-0 bottom-0 aspect-square h-(--globe) [--globe:min(150cqw,320%)] md:[--globe:300px] lg:[--globe:150cqw]"
 					markers={JERSEY_CITY_MARKERS}
 				/>
 			</div>
@@ -181,9 +182,7 @@ export function BentoGrid({
 				<CellLabel>Status</CellLabel>
 				{/* One sentence; the two terms a recruiter scans for carry the
 				    ink, the connecting words stay muted. */}
-				{/* Phones: "opportunities" is about 6em wide, so 16cqw keeps it on
-				    one line in any card width, capped at the text-xl size. */}
-				<p className="m-0 max-w-[16ch] font-medium text-ink-muted text-xl tracking-tight max-md:text-[length:min(16cqw,var(--text-xl))] md:text-2xl">
+				<p className="m-0 max-w-[16ch] font-medium text-ink-muted text-xl tracking-tight max-md:text-base md:text-2xl">
 					{profile.status.split(/\*\*(.+?)\*\*/).map((part, i) =>
 						i % 2 ? (
 							<strong

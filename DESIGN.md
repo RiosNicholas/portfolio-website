@@ -119,8 +119,7 @@ small `hover:-translate-y-1` on cards.
 **Sizing to a card** - when something on phones has to fill its card, size
 it with container query units (`cqw`) off a `@container` parent, not with
 `vw` guesses or fixed pixels. Bento cells are containers for this reason.
-Derive related values from one variable instead of repeating numbers (the
-globe's insets are `calc(var(--globe) / 2)`).
+Derive related values from one variable instead of repeating numbers.
 
 **Theme** - follows OS `prefers-color-scheme` on first load, toggled via
 `src/components/theme/theme-toggle.tsx`, persisted to `localStorage`.
@@ -176,9 +175,9 @@ Plain CSS animations are throttled via `:root[data-motion="low"] *` and the
   `/admin`. On phones it's 2 columns: Based in takes the first row, then
   Experience and Status sit side by side, then one cell per row. The globe
   keeps the desktop framing at every size (centered on the card's corner,
-  `--globe` sets the size). On phones the Experience number and the Status
-  sentence scale with the card (`cqw`) so they fill it without wrapping
-  "opportunities".
+  `--globe` sets the size). The Experience number scales with its card
+  (`cqw`) at every width. On phones the Status sentence drops to `text-base` to keep that row
+  short, while the Skills marquee gets extra height.
 - **Endorsements** (`Endorsements` + `TestimonialCard`) - up to three
   static cards: quote first, then avatar, name (links to LinkedIn) and
   role. A three-column grid at `lg`; below that, a swipeable snap row with
