@@ -216,7 +216,7 @@ const experience: SeedCvEntry[] = [
 	{
 		years: "Aug '22 - Dec '22",
 		title: "Computer Science Education Facilitator",
-		where: "Apple Community Education Initiative",
+		where: "Apple Community Education Initiative · Newark, NJ",
 	},
 ];
 
