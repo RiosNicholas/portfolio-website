@@ -37,7 +37,7 @@ if ! $DOCKER_CMD info > /dev/null 2>&1; then
   exit 1
 fi
 
-if [ "$($DOCKER_CMD ps -q -f name=$DB_CONTAINER_NAME)" ]; then
+if [ "$($DOCKER_CMD ps -q -f "name=^${DB_CONTAINER_NAME}$")" ]; then
   echo "Database container '$DB_CONTAINER_NAME' already running"
   exit 0
 fi
@@ -56,7 +56,7 @@ else
   fi
 fi
 
-if [ "$($DOCKER_CMD ps -q -a -f name=$DB_CONTAINER_NAME)" ]; then
+if [ "$($DOCKER_CMD ps -q -a -f "name=^${DB_CONTAINER_NAME}$")" ]; then
   $DOCKER_CMD start "$DB_CONTAINER_NAME"
   echo "Existing database container '$DB_CONTAINER_NAME' started"
   exit 0
