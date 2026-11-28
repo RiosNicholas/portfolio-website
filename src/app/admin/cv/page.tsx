@@ -29,7 +29,12 @@ import {
 import { useAnimationsEnabled } from "~/lib/use-animations-enabled";
 import { api } from "~/trpc/react";
 
-type CvCategory = "EXPERIENCE" | "EDUCATION" | "ACTIVITY" | "AWARD";
+type CvCategory =
+	| "EXPERIENCE"
+	| "EDUCATION"
+	| "ACTIVITY"
+	| "AWARD"
+	| "CERTIFICATION";
 
 type CvEntryRow = DateFields & {
 	id: string;
@@ -42,7 +47,8 @@ const categories: { value: CvCategory; label: string }[] = [
 	{ value: "EXPERIENCE", label: "Experience" },
 	{ value: "EDUCATION", label: "Education" },
 	{ value: "ACTIVITY", label: "Activities" },
-	{ value: "AWARD", label: "Awards & certifications" },
+	{ value: "AWARD", label: "Awards" },
+	{ value: "CERTIFICATION", label: "Certifications" },
 ];
 
 type FormState = {

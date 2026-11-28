@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    # Placeholder values only. `next build` prerenders pages that query Postgres,
+    # and env.js validates these at build time. Nothing here is a real secret.
+    # E2E_ADMIN_PASSWORD is the throwaway plaintext for ADMIN_PASSWORD_HASH, used by e2e/.
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/portfolio
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/portfolio
+      AUTH_SECRET: ci-placeholder-auth-secret
+      ADMIN_USERNAME: ci-admin
+      ADMIN_PASSWORD_HASH: scrypt:8e7506b1fe65282fb78b24e0bf6cb623:66cd80657c9ad980df0fd431d437e4ff5edb3ebff1ced602ac6d8570b96874f37ce7bc83347b5953ac95625fee8231febde77d86ada85f4b6ad3a32450018a84
+      # Auth.js rejects localhost under `next start` (production mode) without this.
+      AUTH_TRUST_HOST: "true"
+      E2E_ADMIN_PASSWORD: throwaway-e2e-password
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: portfolio
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx prisma migrate deploy
+      - run: npx prisma db seed
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

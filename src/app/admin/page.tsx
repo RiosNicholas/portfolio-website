@@ -18,9 +18,9 @@ const sections = [
 	},
 	{
 		href: "/admin/cv",
-		title: "Experience, education, activities & awards",
+		title: "CV entries",
 		description:
-			"Experience, education, activities and awards on the About page.",
+			"Experience, education, activities, awards and certifications on the About page.",
 	},
 	{
 		href: "/admin/skills",

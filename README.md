@@ -1,237 +1,149 @@
 # Nicholas Rios - Portfolio
 
-Personal portfolio site, live at [nrios.dev](https://nrios.dev): home,
-projects (case studies), and about pages. Built on the T3 Stack - content
-(case studies, endorsements, CV entries, skills, languages) lives in
-Postgres via Prisma and is edited through a gated `/admin` CRUD UI, not in
-code.
+The source for [nrios.dev](https://nrios.dev). Content lives in Postgres, not
+in code. The admin edits it at `/admin`, and changes show up without a
+redeploy. Built with Next.js 15, React 19, Prisma, and NextAuth v5.
 
-## Stack
+## Features
 
-- **Next.js 15** (App Router, Turbopack dev server) + **React 19** +
-  **TypeScript 5** (strict)
-- **Tailwind CSS v4** via `@tailwindcss/postcss`, OKLCH design tokens in
-  `src/styles/globals.css`, plus **tw-animate-css**
-- **shadcn/ui** (Radix primitives, `class-variance-authority`) and
-  Magic UI-style patterns (marquee, number ticker), **motion** (Framer
-  Motion successor) for scroll/interaction animation, **lucide-react** +
-  **@radix-ui/react-icons**, **cobe** for the WebGL globe in the home bento
-  grid
-- **tRPC 11** (+ TanStack Query, superjson) and **Prisma 6** for content
-  storage (`CaseStudy`, `Endorsement`, `CvEntry`, `Skill`, `Language`
-  models) and the `/admin` surface
-- **NextAuth (Auth.js) v5** - a username/password (Credentials) sign-in at
-  a custom `/auth/login` page, JWT sessions, gates `/admin` - see
-  [Content & admin](#content--admin) below
-- **Zod** + **@t3-oss/env-nextjs** for input and env validation
-- **Biome** for linting and formatting (not ESLint/Prettier)
-- Hosted on **Vercel**, with **Neon** Postgres (via the Vercel Marketplace
-  integration) and **Vercel Analytics** + **Speed Insights** (wired up in
-  `src/app/layout.tsx`)
+- **Home**: hero, skills grid, languages, globe, and recommendations.
+- **About**: bio and CV.
+- **Projects**: case studies with headline stats.
+- **Writing**: Markdown articles and links to posts elsewhere, filterable by tag.
+- **Resume**: `/resume` with a PDF download.
+- **Admin**: login-gated editing for all of the above.
+- **Site basics**: themes, SEO metadata, JSON-LD, sitemap.
+
+## Quick start
+
+You need Node.js 24 (see `.nvmrc`) and Docker or Podman.
+
+```bash
+git clone https://github.com/RiosNicholas/portfolio-website.git
+cd portfolio-website
+cp .env.example .env
+./start-database.sh
+npm install
+```
+
+`start-database.sh` reads `DATABASE_URL` from `.env`, so run it after the copy.
+It offers to replace the example password with a random one.
+
+Fill in these values in `.env`:
+
+- `AUTH_SECRET`: run `openssl rand -base64 32` and paste the output.
+- `ADMIN_USERNAME`: any non-empty name.
+- `ADMIN_PASSWORD_HASH`: run `npm run auth:hash`, type a password, and paste
+  the printed `scrypt:...` value. The plaintext password never goes in `.env`.
+
+Create the tables and load the sample content:
+
+```bash
+npm run db:migrate
+npx prisma db seed
+```
+
+Run the seed once, on an empty database. It deletes and recreates CV entries,
+skills, and endorsements, and overwrites the seeded case studies, languages,
+and profile. Re-running it wipes admin edits to all of them.
+
+Start the dev server with `npm run dev`. Sign in at
+<http://localhost:3000/auth/login> with `ADMIN_USERNAME` and the password you
+hashed. `npm run dev` and `npm run build` check every variable in `src/env.js`.
 
 ## Commands
 
-```bash
-npm run dev           # start dev server (Next.js + Turbo)
-npm run build          # production build
-npm run check          # lint/format check (Biome)
-npm run check:write    # auto-fix lint/format issues
-npm run typecheck      # tsc --noEmit
-npm run db:generate    # run migrations in dev (prisma migrate dev)
-npm run db:migrate     # apply migrations in prod (prisma migrate deploy)
-npm run db:push        # push schema changes without a migration (prototyping only)
-npm run db:studio      # open Prisma Studio GUI
-npx prisma db seed     # (re)run prisma/seed.ts against the current DATABASE_URL
-npm run auth:hash      # generate an ADMIN_PASSWORD_HASH value for .env
-```
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server with Turbopack on port 3000 |
+| `npm run build` | Production build. Needs all required env vars |
+| `npm start` | Serve the build. Needs `AUTH_TRUST_HOST=true` or sign-in fails |
+| `npm run check` | Biome lint and format check (`check:write` fixes) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Vitest unit tests. See Testing for e2e |
+| `npm run db:migrate` | Apply committed migrations |
+| `npm run db:generate` | Create a migration from schema changes |
+| `npm run auth:hash` | Hash an admin password for `ADMIN_PASSWORD_HASH` |
 
-`npm run build` requires `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`,
-`ADMIN_USERNAME`, and `ADMIN_PASSWORD_HASH` to be set (`src/env.js` validates these at build time) - `/`, `/projects`, and
-`/about` are Server Components that read from Postgres, and `/admin` needs
-a working NextAuth Credentials session. See [Local setup](#local-setup).
+## Project layout
 
-## Where things live
-
-```
-src/
-  app/                route pages: /, /about, /projects, /admin/**,
-                       /auth/login (custom Credentials sign-in), plus
-                       error.tsx, global-error.tsx, not-found.tsx,
-                       icon.tsx, opengraph-image.tsx, robots.ts,
-                       sitemap.ts
-  components/
-    admin/             styled form primitives for /admin's CRUD pages
-                       (AdminUi), the sign-in form, and the avatar
-                       dropdown session control shown on /admin routes
-    features/          full page sections (HeroSection, BentoGrid,
-                       CaseStudy, ProjectsHero, AboutHero, AboutBio,
-                       Endorsements, ContactCta, RotatingPhrase)
-    layout/            structural wrappers (SiteNav, SiteFooter,
-                       HeroField, JsonLd, ThemeInitScript,
-                       SkipToContent)
-    theme/             theme-toggle.tsx - light/dark toggle, persisted to
-                       localStorage
-    ui/                primitives - shadcn/ui + custom (Marquee, Reveal,
-                       CustomCursor, Globe, AsciiField, Avatar,
-                       ButtonLink, DropdownMenu, MediaFigure,
-                       NumberTicker, TestimonialCard, MotionProvider)
-  lib/                site-wide config consts (nav/profile links,
-                       structured data, theme defaults), avatar helpers,
-                       and shared utilities (cn, use-animations-enabled)
-  server/
-    api/routers/       tRPC routers - one per content model
-    api/schemas/       Zod input schemas shared between routers and
-                       /admin's client-side forms
-    data/               unstable_cache-wrapped Prisma reads, tagged per
-                       model, invalidated by admin mutations
-    auth/               NextAuth v5 config (Credentials provider, JWT
-                       sessions) + scrypt password helpers
-    db.ts               Prisma client singleton
-  trpc/                tRPC React client, server caller, query client
-  styles/globals.css   Tailwind v4 entry point, OKLCH tokens, motion/
-                       accessibility rules
-prisma/
-  schema.prisma        CaseStudy/Endorsement/CvEntry/Skill/Language
-                       content models. Client is generated to
-                       generated/prisma
-  seed.ts               per-table seed functions for all content models
-scripts/
-  hash-password.ts      npm run auth:hash - generates ADMIN_PASSWORD_HASH
-  seed-if-empty.ts       runs prisma/seed.ts's functions per-table, only
-                       for tables that are still empty - runs on production
-                       deploys via vercel-build (see [Deploying](#deploying))
-  update-favorite-tools.ts  one-off data script for the Skill table
-```
+- `src/app/` routes, `src/components/` UI, `src/server/` tRPC, data, and auth.
+- `prisma/` schema, migrations, and `seed.ts`. `e2e/` Playwright tests.
+- `DESIGN.md` covers the visual system. `GLOSSARY.md` defines domain terms.
 
 ## Content & admin
 
-Case studies, endorsements, CV entries (experience/education/activities),
-skills/tools, and languages are Prisma models, read via
-`src/server/data/*.ts` (`unstable_cache`-wrapped, tagged per model) and
-edited through `/admin`:
+Each admin section edits one kind of content, read through `src/server/data/`.
 
-| Section                | Public page(s)              |
-|-------------------------|------------------------------|
-| `/admin/case-studies`   | `/projects`, home page teaser    |
-| `/admin/endorsements`   | home page recommendation reel |
-| `/admin/cv`             | `/about` Experience/Education/Activities |
-| `/admin/skills`         | home page bento grid Skills reel & tools list |
-| `/admin/languages`      | home page bento grid languages cell |
+| Admin section | Shows up on |
+| --- | --- |
+| `/admin/profile` | Intro, summary, status, location, and the intro line on each page |
+| `/admin/case-studies` | Projects page |
+| `/admin/endorsements` | Recommendations on the home page |
+| `/admin/cv` | Experience, education, activities, awards, and certifications on About |
+| `/admin/skills` | Skills and favorite tools on the home page |
+| `/admin/languages` | Languages on the home page |
+| `/admin/articles` | Articles on the Writing page |
+| `/admin/mentions` | Links to work on other sites, on the Writing page |
 
-`/admin` is gated two ways: `src/app/admin/layout.tsx` redirects any visitor
-who isn't signed in as the single credentials identity, and `adminProcedure`
-(`src/server/api/trpc.ts`) rejects mutations from anyone else even if they
-reach a form directly. Each admin mutation calls `revalidateTag(...)` after
-writing, so an edit shows up on the public page on the next request - no
-redeploy needed.
+Every admin write calls `revalidateTag()` for the affected tag, so the next
+request shows the change.
 
-`src/lib/site-links.ts` (nav links, profile URLs, `siteUrl`) and
-`src/lib/structured-data.ts` (Person JSON-LD) are **not** modeled - they're
-low-churn structural/deploy config read by static route handlers
-(`robots.ts`, `sitemap.ts`), kept as typed consts on purpose.
+The admin is one fixed identity, checked against `ADMIN_USERNAME` and the
+scrypt hash in `ADMIN_PASSWORD_HASH`. Access is enforced in
+`src/app/admin/layout.tsx` and in `adminProcedure` (`src/server/api/trpc.ts`).
 
-The `Endorsement` table is seeded with real LinkedIn recommendations
-(`prisma/seed.ts`, upserted by `linkedinUrl`) - not the 12 fabricated
-placeholders that used to live in `src/lib/endorsements.ts`. LinkedIn's API
-doesn't expose recommendation data, so new ones get copy-pasted in by hand,
-either by adding to the seed script and re-running it or directly via
-`/admin/endorsements`.
+Nav links, profile URLs, `siteUrl`, and structured data live in code, in
+`src/lib/site-links.ts` and `src/lib/structured-data.ts`.
 
-## Design system
+## Testing
 
-See `DESIGN.md` for the visual direction, token tables, motion rules, and
-component inventory.
+`npm test` needs no database. `npm run test:e2e` runs the Playwright tests in
+`e2e/` against `next start`, so first:
 
-## Accessibility & motion
+- Run `npm run build` against a seeded database, and run
+  `npx playwright install chromium` once.
+- Set `AUTH_TRUST_HOST=true`, `ADMIN_USERNAME`, and `E2E_ADMIN_PASSWORD`, the
+  plaintext for `ADMIN_PASSWORD_HASH`. The run fails at startup if one is unset.
+- Stop `npm run dev`. Outside CI, Playwright reuses any server already on port
+  3000, so the tests would hit dev instead of the build.
 
-- `useAnimationsEnabled()` (`src/lib/use-animations-enabled.ts`) is the
-  single source of truth for whether rich motion should play - it's `true`
-  unless the OS `prefers-reduced-motion` or the site's `data-motion="low"`
-  toggle is active. Every `motion`-driven component reads it and renders a
-  complete, non-animated resting state when `false`; see
-  `.claude/instructions/animation-accessibility.md` for the pattern.
-- The custom cursor (`src/components/ui/custom-cursor.tsx`) only replaces
-  the native cursor once it confirms a real pointer device and has actually
-  mounted (`data-custom-cursor="on"` on `<html>`) - with JavaScript
-  disabled, or on touch devices, the native cursor is used throughout.
-- A skip link (`#main-content`) precedes the fixed nav in `layout.tsx` for
-  keyboard users.
-
-## Local setup
-
-1. Copy `.env.example` to `.env` and fill in `AUTH_SECRET` (`npx auth
-   secret`), `ADMIN_USERNAME`/`ADMIN_PASSWORD_HASH` (see "Credentials-based
-   admin access" below), and `DATABASE_URL`/`DIRECT_URL` (both can point at
-   the same local Postgres - `start-database.sh` spins one up via
-   Docker/Podman).
-2. `npm install`
-3. `npx prisma migrate dev --name add_content_models` - creates the DB
-   schema (first run also generates the Prisma Client).
-4. `npx prisma db seed` - seeds case studies, CV entries, skills/tools, and
-   a handful of real LinkedIn endorsements.
-5. `npm run auth:hash` (before first boot, if you haven't already), then
-   `npm run dev`, sign in at `/auth/login` with `ADMIN_USERNAME` and
-   the password you hashed. `/admin` works immediately - no `db:studio`
-   lookup, no restart-after-first-login. See "Credentials-based admin
-   access" below for the full walkthrough.
-6. Visit `/admin` - you should see the CRUD sections instead of being
-   redirected.
-
-### Credentials-based admin access
-
-`/admin` is gated behind a username/password (Credentials) sign-in - no
-OAuth app, no chicken-and-egg allowlist step:
-
-1. **Pick a username.** Set `ADMIN_USERNAME` in `.env` to anything
-   non-empty.
-2. **Generate a password hash.** `npm run auth:hash`, enter a password at
-   the prompt, and paste the printed line into `.env` as
-   `ADMIN_PASSWORD_HASH`. Never put the plaintext password in `.env` -
-   `src/env.js` validates the value against a `scrypt:<salt>:<key>` regex
-   and fails the build if it looks like plaintext.
-3. **Sign in.** `npm run dev`, visit `/auth/login` (a custom
-   branded sign-in page - `src/app/auth/login/`), and sign in with
-   `ADMIN_USERNAME` and the password you just hashed.
-4. Visit `/admin` - it renders the hub immediately.
-
-This replaces the previous Discord OAuth setup's three-restart
-chicken-and-egg dance (sign in once, look up a DB-generated `User.id` with
-`db:studio`, set it as an allowlist env var, restart). Credentials sessions
-are JWT-only - Auth.js never writes a `User` row for them - so the identity
-`authorize()` returns is a fixed code constant (`ADMIN_USER_ID` in
-`src/server/auth/config.ts`), known at config time. That's also why there's
-no allowlist env var to populate anymore: `isAdminUserId()`
-(`src/server/api/trpc.ts`) just compares against that constant.
+`.github/workflows/ci.yml` runs lint, typecheck, tests, migrations, seed,
+build, and e2e on every pull request and push to `main`.
 
 ## Deploying
 
-Deployed on **Vercel**, with a **Neon** Postgres database connected through
-the Vercel Marketplace integration. The integration auto-populates
-`DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct), along with
-legacy `POSTGRES_*` aliases. Set this project's `DIRECT_URL` (used by
-`prisma migrate`) to the unpooled connection string:
+The site runs on Vercel with a Neon Postgres database, connected through the
+Vercel Marketplace integration. Set these variables in the Vercel project. All
+are required at build time.
 
-| This project's var | = Neon integration var      |
-|---------------------|------------------------------|
-| `DATABASE_URL`       | `DATABASE_URL` (pooled)      |
-| `DIRECT_URL`         | `DATABASE_URL_UNPOOLED`      |
+### Environment variables
 
-Also set `AUTH_SECRET`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD_HASH` as real
-project env vars - all are required at build time (`src/env.js`). Generate
-the production hash from a *different* password than the local dev one
-(`npm run auth:hash` locally, paste the result into Vercel - never the
-plaintext). `package.json`'s `vercel-build` script runs migrations, then
-seeds any content table that's still empty (per-table, so a
-partially-seeded DB never gets clobbered - see `scripts/seed-if-empty.ts`),
-before building. It only seeds in production. The build logic lives in
-`scripts/vercel-build.sh`. Preview deployments get their own Neon branch,
-so a preview build migrates that branch via `DATABASE_URL_UNPOOLED`, but
-only when its host differs from `DIRECT_URL` (which is production). It never
-seeds previews. `next build` always runs. Vercel picks up a `vercel-build`
-script over `build` automatically, no dashboard override needed.
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Neon's `DATABASE_URL` (pooled) |
+| `DIRECT_URL` | Neon's `DATABASE_URL_UNPOOLED` (direct) |
+| `AUTH_SECRET` | A random string from `openssl rand -base64 32` |
+| `ADMIN_USERNAME` | The admin username |
+| `ADMIN_PASSWORD_HASH` | Output of `npm run auth:hash`, for a password that differs from your local one |
 
-`src/lib/site-links.ts`'s `siteUrl` constant (`https://nrios.dev`)
-feeds `metadataBase`, canonical URLs, `robots.ts`, and `sitemap.ts` - it's a
-static const rather than an env var so `npm run build` never requires a
-domain to be configured to succeed. Update it there if the production
-domain ever changes.
+The integration sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for you. Map
+`DIRECT_URL` to the unpooled value by hand, as shown above. Migrations use
+`DIRECT_URL`. The app uses `DATABASE_URL`.
+
+### What the build does
+
+`vercel-build` runs `scripts/vercel-build.sh` instead of `build`, then
+`next build`. Its behavior depends on the Vercel environment:
+
+- **Production**: runs `prisma migrate deploy`, then
+  `prisma/backfill-dates.ts`, then `scripts/seed-if-empty.ts`. The seed step
+  fills only tables that are still empty, so it never overwrites admin edits.
+- **Preview**: runs migrations and the date backfill against the preview's
+  own Neon branch, only when `DATABASE_URL_UNPOOLED` is on a different host
+  than `DIRECT_URL`. Otherwise it skips them. Previews never seed.
+
+### Domain
+
+`siteUrl` in `src/lib/site-links.ts` (`https://nrios.dev`) sets canonical URLs,
+Open Graph metadata, `robots.txt`, and `sitemap.xml`.

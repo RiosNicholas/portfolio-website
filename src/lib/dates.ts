@@ -49,7 +49,8 @@ export function formatDateRange(d: DateFields): string {
 	const start = formatDate(d.startYear, d.startMonth);
 	if (d.present) return `${start} - Present`;
 	if (d.endYear === null) return start;
-	return `${start} - ${formatDate(d.endYear, d.endMonth)}`;
+	const end = formatDate(d.endYear, d.endMonth);
+	return end === start ? start : `${start} - ${end}`;
 }
 
 // Month index from year 0; a year-only date counts as January.
