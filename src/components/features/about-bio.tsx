@@ -2,6 +2,7 @@ import Markdown from "react-markdown";
 import { textLinkClass } from "~/components/ui/button-link";
 import { Reveal } from "~/components/ui/reveal";
 import { formatDateRange } from "~/lib/dates";
+import { cn } from "~/lib/utils";
 import { getCvEntries } from "~/server/data/cv-entries";
 import { getProfile } from "~/server/data/profile";
 import type { CvEntry } from "../../../generated/prisma";
@@ -69,16 +70,20 @@ function Certifications({ entries }: { entries: CvEntry[] }) {
 						{certs.slice(0, CERT_PREVIEW).map(cert)}
 					</ul>
 					{certs.length > CERT_PREVIEW && (
-						<details className="group mt-2">
+						<details className="group mt-2 flex flex-col">
 							<summary
-								className={`${textLinkClass} block w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
+								className={cn(
+									textLinkClass,
+									// Last so "Show fewer" sits under the list it collapses.
+									"order-last block w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden",
+								)}
 							>
 								<span className="group-open:hidden">
 									Show all {certs.length}
 								</span>
 								<span className="hidden group-open:inline">Show fewer</span>
 							</summary>
-							<ul className="m-0 mt-2 flex list-none flex-col gap-2 p-0">
+							<ul className="m-0 mb-2 flex list-none flex-col gap-2 p-0">
 								{certs.slice(CERT_PREVIEW).map(cert)}
 							</ul>
 						</details>
