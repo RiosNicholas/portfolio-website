@@ -69,6 +69,7 @@ describe("keyFigure", () => {
 		"2000+",
 		"2024 hours saved",
 		"1999 downloads",
+		"2000%",
 	])("keeps a quantity that contains a year-like number: %s", (v) => {
 		expect(keyFigure(study({ stats: [{ k: "Users", v }] }))).toEqual({
 			k: "Users",
@@ -97,6 +98,8 @@ describe("keyFigure", () => {
 		"(2024)",
 		"May 2024 (3 months)",
 		"Nov ’23",
+		"2024 to present",
+		"2019 onwards",
 	])("skips the date %s", (v) => {
 		expect(
 			keyFigure(

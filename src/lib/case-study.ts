@@ -7,9 +7,10 @@ export function caseTitle(study: CaseStudy) {
 	return `${study.title ?? ""}${study.titleEm ?? ""}${study.titleSuffix ?? ""}`.trim();
 }
 
-// Any standalone year is a date ("May 2024", "2023-24", "Nov '23"), unless a
-// "+" or a lowercase unit follows it ("2000+", "2024 hours saved").
-const DATE_LIKE = /['’]\d{2}\b|\b(19|20)\d{2}\b(?!\+|\s+[a-z])/;
+// Any standalone year is a date ("May 2024", "2023-24", "2024 to present"),
+// unless "+", "%" or a lowercase unit follows it ("2000+", "2024 hours saved").
+const DATE_LIKE =
+	/['’]\d{2}\b|\b(19|20)\d{2}\b(?!\s*[+%]|\s+(?!(to|onwards?)\b)[a-z])/;
 
 /**
  * The one figure worth showing large: the first stat whose value is a real
