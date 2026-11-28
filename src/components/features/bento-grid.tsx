@@ -36,9 +36,8 @@ function YearsCell({ years }: { years: string }) {
 		<div className={cn(CELL_CLASS, "col-span-1 md:col-span-2")}>
 			<CellLabel>Experience</CellLabel>
 			<div>
-				{/* Phones: the number scales with the card so "3 yrs" spans its
-				    width. */}
-				<div className="font-semibold text-display text-ink max-md:text-[80cqw] max-md:leading-none">
+				{/* Phones: the number scales with the card. */}
+				<div className="font-semibold text-display text-ink max-md:text-[45cqw] max-md:leading-none">
 					{years === "<1" ? years : <NumberTicker value={Number(years)} />}
 					<sup className="ml-1 align-super font-medium text-ink-muted text-xl tracking-tight md:text-2xl">
 						yrs
@@ -181,9 +180,7 @@ export function BentoGrid({
 				<CellLabel>Status</CellLabel>
 				{/* One sentence; the two terms a recruiter scans for carry the
 				    ink, the connecting words stay muted. */}
-				{/* Phones: "opportunities" is about 6em wide, so 16cqw keeps it on
-				    one line in any card width, capped at the text-xl size. */}
-				<p className="m-0 max-w-[16ch] font-medium text-ink-muted text-xl tracking-tight max-md:text-[length:min(16cqw,var(--text-xl))] md:text-2xl">
+				<p className="m-0 max-w-[16ch] font-medium text-ink-muted text-xl tracking-tight max-md:text-base md:text-2xl">
 					{profile.status.split(/\*\*(.+?)\*\*/).map((part, i) =>
 						i % 2 ? (
 							<strong

@@ -176,9 +176,9 @@ Plain CSS animations are throttled via `:root[data-motion="low"] *` and the
   `/admin`. On phones it's 2 columns: Based in takes the first row, then
   Experience and Status sit side by side, then one cell per row. The globe
   keeps the desktop framing at every size (centered on the card's corner,
-  `--globe` sets the size). On phones the Experience number and the Status
-  sentence scale with the card (`cqw`) so they fill it without wrapping
-  "opportunities".
+  `--globe` sets the size). On phones the Experience number scales with the
+  card (`cqw`) and the Status sentence drops to `text-base` to keep that row
+  short, while the Skills marquee gets extra height.
 - **Endorsements** (`Endorsements` + `TestimonialCard`) - up to three
   static cards: quote first, then avatar, name (links to LinkedIn) and
   role. A three-column grid at `lg`; below that, a swipeable snap row with
