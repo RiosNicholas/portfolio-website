@@ -8,12 +8,12 @@ import { cn } from "~/lib/utils";
 
 // Read across one loop, the phrases and the employer line under them make
 // one sentence: "Software Engineer building web applications, component
-// libraries, developer tools, and agentic AI tooling @JPMorganChase."
+// libraries, developer tools, and agentic AI at JPMorganChase."
 const building = [
 	"web applications,",
 	"component libraries,",
 	"developer tools,",
-	"and agentic AI tooling",
+	"and agentic AI",
 ];
 
 export function HeroSection() {
@@ -34,7 +34,7 @@ export function HeroSection() {
 				<h1 className="m-0 font-semibold text-display" id="hero-title">
 					<span className="sr-only">
 						Software Engineer building web applications, component libraries,
-						developer tools, and agentic AI tooling at JPMorganChase.
+						developer tools, and agentic AI at JPMorganChase.
 					</span>
 					<span aria-hidden className="block">
 						<RisingWords text="Software Engineer" />

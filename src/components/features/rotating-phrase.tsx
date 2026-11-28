@@ -11,7 +11,7 @@ const FINAL_HOLD_MS = 3600;
 
 /**
  * The hero's live line: reads as one sentence across a full loop
- * ("web applications," … "and agentic AI tooling") and then starts over.
+ * ("web applications," … "and agentic AI") and then starts over.
  * Screen readers get the full sentence from the heading's sr-only text.
  * With reduced motion it shows `still` instead, a complete phrase that
  * doesn't end on a comma.

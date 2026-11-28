@@ -67,7 +67,7 @@ function SkillsCell({ skills }: { skills: Skill[] }) {
 				aria-label="Skills"
 				ariaHideDuplicates
 				className={cn(
-					"relative h-48 p-0 [--duration:28s] [--gap:0px] md:absolute md:inset-x-0 md:top-14 md:bottom-0 md:h-auto",
+					"relative h-72 p-0 [--duration:28s] [--gap:0px] md:absolute md:inset-x-0 md:top-14 md:bottom-0 md:h-auto",
 					enabled &&
 						"mask-[linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]",
 				)}
