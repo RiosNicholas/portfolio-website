@@ -1,5 +1,8 @@
 import "server-only";
+import type { LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
+import { request as httpRequest, type IncomingMessage } from "node:http";
+import { request as httpsRequest } from "node:https";
 import { BlockList } from "node:net";
 import { isShortLink } from "~/lib/sources";
 
@@ -32,50 +35,74 @@ for (const [address, prefix] of [
 	privateRanges.addSubnet(address, prefix, "ipv6");
 }
 
-async function isPublic(url: URL) {
-	if (url.protocol !== "https:" && url.protocol !== "http:") return false;
+/** Resolves the host and returns its addresses, or null unless all are public. */
+async function publicAddresses(url: URL) {
+	if (url.protocol !== "https:" && url.protocol !== "http:") return null;
 	const addresses = await lookup(url.hostname, { all: true }).catch(() => []);
-	return (
+	const isPublic =
 		addresses.length > 0 &&
 		addresses.every(
 			({ address, family }) =>
 				!privateRanges.check(address, family === 6 ? "ipv6" : "ipv4"),
-		)
-	);
+		);
+	return isPublic ? addresses : null;
+}
+
+/** Connects only to the checked addresses. TLS still uses the URL hostname. */
+function requestPinned(
+	url: URL,
+	addresses: LookupAddress[],
+	signal: AbortSignal,
+) {
+	return new Promise<IncomingMessage>((resolve, reject) => {
+		const send = url.protocol === "https:" ? httpsRequest : httpRequest;
+		const req = send(
+			url,
+			{
+				method: "GET",
+				headers: { "user-agent": USER_AGENT, accept: "text/html" },
+				signal,
+				lookup: (_hostname, options, callback) => {
+					if (options.all) return callback(null, addresses);
+					const [first] = addresses;
+					callback(null, first?.address ?? "", first?.family);
+				},
+			},
+			resolve,
+		);
+		req.on("error", reject);
+		req.end();
+	});
 }
 
 /** Follows redirects by hand so every hop passes the private-address check. */
 async function fetchPublic(start: string, signal: AbortSignal) {
 	let url = new URL(start);
 	for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-		if (!(await isPublic(url))) return null;
-		const res = await fetch(url, {
-			headers: { "user-agent": USER_AGENT, accept: "text/html" },
-			redirect: "manual",
-			signal,
-		});
-		const location = res.headers.get("location");
-		if (res.status < 300 || res.status >= 400 || !location) return { res, url };
-		await res.body?.cancel();
-		url = new URL(location, url);
+		const addresses = await publicAddresses(url);
+		if (!addresses) return null;
+		const res = await requestPinned(url, addresses, signal);
+		const { statusCode = 0, headers } = res;
+		if (statusCode < 300 || statusCode >= 400 || !headers.location) {
+			return { res, url };
+		}
+		res.destroy();
+		url = new URL(headers.location, url);
 	}
 	return null;
 }
 
 /** Reads until </head> or MAX_HTML_BYTES, whichever comes first. */
-async function readHead(res: Response) {
-	const reader = res.body?.getReader();
-	if (!reader) return "";
+async function readHead(res: IncomingMessage) {
 	const decoder = new TextDecoder();
 	let html = "";
 	let bytes = 0;
-	while (bytes < MAX_HTML_BYTES && !/<\/head>/i.test(html)) {
-		const { done, value } = await reader.read();
-		if (done) break;
-		bytes += value.byteLength;
-		html += decoder.decode(value, { stream: true });
+	for await (const chunk of res) {
+		bytes += chunk.byteLength;
+		html += decoder.decode(chunk, { stream: true });
+		if (bytes >= MAX_HTML_BYTES || /<\/head>/i.test(html)) break;
 	}
-	await reader.cancel();
+	res.destroy();
 	return html;
 }
 
@@ -110,11 +137,13 @@ export async function fetchPreviewImage(
 	try {
 		const hit = await fetchPublic(pageUrl, AbortSignal.timeout(TIMEOUT_MS));
 		if (!hit) return null;
+		const { statusCode = 0, headers } = hit.res;
 		if (
-			!hit.res.ok ||
-			!hit.res.headers.get("content-type")?.includes("text/html")
+			statusCode < 200 ||
+			statusCode >= 300 ||
+			!headers["content-type"]?.includes("text/html")
 		) {
-			await hit.res.body?.cancel();
+			hit.res.destroy();
 			return null;
 		}
 		const html = await readHead(hit.res);

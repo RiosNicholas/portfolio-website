@@ -1,10 +1,17 @@
+import type { LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
+import { EventEmitter } from "node:events";
+import { request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
+import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { fetchPreviewImage, resolveUrl } from "./link-preview";
 
 vi.mock("server-only", () => ({}));
 vi.mock("node:dns/promises", () => ({ lookup: vi.fn() }));
+vi.mock("node:http", () => ({ request: vi.fn() }));
+vi.mock("node:https", () => ({ request: vi.fn() }));
 
 const dnsTable: Record<string, string[]> = {
 	"example.com": ["93.184.216.34"],
@@ -18,6 +25,7 @@ const dnsTable: Record<string, string[]> = {
 };
 
 const lookupMock = vi.mocked(lookup);
+const connections: { href: string; address: string }[] = [];
 
 function resolveDns() {
 	lookupMock.mockImplementation(
@@ -29,7 +37,45 @@ function resolveDns() {
 	);
 }
 
-function serve(routes: Record<string, () => Response>) {
+/** Stands in for node:http and node:https. Like Node, it asks the pinned lookup
+ * for the address it connects to, and records that address. */
+function serve(
+	routes: Record<string, () => Reply>,
+	{ all = true }: { all?: boolean } = {},
+) {
+	const send = (
+		url: URL,
+		options: {
+			lookup: (
+				host: string,
+				opts: { all: boolean },
+				cb: (
+					err: null,
+					found: string | LookupAddress[],
+					family?: number,
+				) => void,
+			) => void;
+		},
+		callback: (res: Reply) => void,
+	) =>
+		Object.assign(new EventEmitter(), {
+			end() {
+				const href = url.href;
+				options.lookup(url.hostname, { all }, (_err, found) => {
+					const address =
+						typeof found === "string" ? found : (found[0]?.address ?? "");
+					connections.push({ href, address });
+					const route = routes[href];
+					if (!route) throw new Error(`unexpected request to ${href}`);
+					callback(route());
+				});
+			},
+		});
+	vi.mocked(httpRequest).mockImplementation(send as never);
+	vi.mocked(httpsRequest).mockImplementation(send as never);
+}
+
+function serveFetch(routes: Record<string, () => Response>) {
 	return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
 		const href = new URL(String(input)).href;
 		const route = routes[href];
@@ -38,20 +84,35 @@ function serve(routes: Record<string, () => Response>) {
 	});
 }
 
+const requests = () => [
+	...vi.mocked(httpRequest).mock.calls,
+	...vi.mocked(httpsRequest).mock.calls,
+];
+
+function reply(status: number, headers: Record<string, string>, body = "") {
+	return Object.assign(Readable.from(body ? [Buffer.from(body)] : []), {
+		statusCode: status,
+		headers,
+	});
+}
+type Reply = ReturnType<typeof reply>;
+
 const html = (head: string) =>
-	new Response(
+	reply(
+		200,
+		{ "content-type": "text/html; charset=utf-8" },
 		`<!doctype html><html><head>${head}</head><body></body></html>`,
-		{
-			headers: { "content-type": "text/html; charset=utf-8" },
-		},
 	);
 
 const redirect = (location: string, status = 302) =>
-	new Response(null, { status, headers: { location } });
+	reply(status, { location });
 
 afterEach(() => {
 	vi.restoreAllMocks();
 	lookupMock.mockReset();
+	vi.mocked(httpRequest).mockReset();
+	vi.mocked(httpsRequest).mockReset();
+	connections.length = 0;
 });
 
 describe("fetchPreviewImage", () => {
@@ -136,9 +197,7 @@ describe("fetchPreviewImage", () => {
 	it("returns null for a response that is not HTML", async () => {
 		serve({
 			"https://example.com/file": () =>
-				new Response("%PDF", {
-					headers: { "content-type": "application/pdf" },
-				}),
+				reply(200, { "content-type": "application/pdf" }, "%PDF"),
 		});
 
 		await expect(
@@ -155,23 +214,23 @@ describe("fetchPreviewImage", () => {
 		["a host that also resolves to a private address", "https://split.test/"],
 		["a host that does not resolve", "https://nowhere.test/"],
 	])("never fetches %s", async (_label, url) => {
-		const fetchMock = serve({});
+		serve({});
 
 		await expect(fetchPreviewImage(url)).resolves.toBeNull();
-		expect(fetchMock).not.toHaveBeenCalled();
+		expect(requests()).toHaveLength(0);
 	});
 
 	it("returns null for a non-http protocol", async () => {
-		const fetchMock = serve({});
+		serve({});
 
 		await expect(
 			fetchPreviewImage("ftp://example.com/file"),
 		).resolves.toBeNull();
-		expect(fetchMock).not.toHaveBeenCalled();
+		expect(requests()).toHaveLength(0);
 	});
 
 	it("checks each redirect hop, so a public page cannot bounce to a private one", async () => {
-		const fetchMock = serve({
+		serve({
 			"https://example.com/start": () =>
 				redirect("http://internal.test/secret"),
 		});
@@ -179,11 +238,11 @@ describe("fetchPreviewImage", () => {
 		await expect(
 			fetchPreviewImage("https://example.com/start"),
 		).resolves.toBeNull();
-		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(requests()).toHaveLength(1);
 	});
 
 	it("follows a redirect to another public page", async () => {
-		const fetchMock = serve({
+		serve({
 			"https://example.com/old": () => redirect("/new", 301),
 			"https://example.com/new": () =>
 				html(
@@ -194,7 +253,7 @@ describe("fetchPreviewImage", () => {
 		await expect(fetchPreviewImage("https://example.com/old")).resolves.toBe(
 			"https://cdn.example.com/hero.png",
 		);
-		expect(fetchMock).toHaveBeenCalledTimes(2);
+		expect(requests()).toHaveLength(2);
 	});
 
 	it("gives up on a redirect loop", async () => {
@@ -209,13 +268,65 @@ describe("fetchPreviewImage", () => {
 	});
 
 	it("returns null when the request fails", async () => {
-		vi.spyOn(globalThis, "fetch").mockRejectedValue(
-			new TypeError("fetch failed"),
-		);
+		serve({
+			"https://example.com/post": () => {
+				throw new TypeError("fetch failed");
+			},
+		});
 
 		await expect(
 			fetchPreviewImage("https://example.com/post"),
 		).resolves.toBeNull();
+	});
+
+	it.each([
+		true,
+		false,
+	])("connects to the address it checked (all: %s)", async (all) => {
+		lookupMock
+			.mockResolvedValueOnce([{ address: "93.184.216.34", family: 4 }] as never)
+			.mockResolvedValue([{ address: "10.0.0.7", family: 4 }] as never);
+		serve(
+			{
+				"https://example.com/post": () =>
+					html(
+						'<meta property="og:image" content="https://cdn.example.com/hero.png">',
+					),
+			},
+			{ all },
+		);
+
+		await expect(fetchPreviewImage("https://example.com/post")).resolves.toBe(
+			"https://cdn.example.com/hero.png",
+		);
+		expect(connections).toEqual([
+			{ href: "https://example.com/post", address: "93.184.216.34" },
+		]);
+		expect(lookupMock).toHaveBeenCalledTimes(1);
+	});
+
+	it("connects to the checked address on a redirect hop", async () => {
+		lookupMock
+			.mockResolvedValueOnce([{ address: "93.184.216.34", family: 4 }] as never)
+			.mockResolvedValueOnce([{ address: "93.184.216.35", family: 4 }] as never)
+			.mockResolvedValue([{ address: "10.0.0.7", family: 4 }] as never);
+		serve({
+			"https://example.com/old": () =>
+				redirect("https://cdn.example.com/new", 301),
+			"https://cdn.example.com/new": () =>
+				html(
+					'<meta property="og:image" content="https://cdn.example.com/hero.png">',
+				),
+		});
+
+		await expect(fetchPreviewImage("https://example.com/old")).resolves.toBe(
+			"https://cdn.example.com/hero.png",
+		);
+		expect(connections).toEqual([
+			{ href: "https://example.com/old", address: "93.184.216.34" },
+			{ href: "https://cdn.example.com/new", address: "93.184.216.35" },
+		]);
+		expect(lookupMock).toHaveBeenCalledTimes(2);
 	});
 });
 
@@ -225,8 +336,12 @@ describe("resolveUrl", () => {
 	it("follows an lnkd.in redirect and drops the LinkedIn query string", async () => {
 		const post =
 			"https://www.linkedin.com/posts/someone-activity-7123456789012345678-AbCd";
-		const fetchMock = serve({
-			"https://lnkd.in/abc123": () => redirect(`${post}?rcm=tracking`, 301),
+		const fetchMock = serveFetch({
+			"https://lnkd.in/abc123": () =>
+				new Response(null, {
+					status: 301,
+					headers: { location: `${post}?rcm=tracking` },
+				}),
 		});
 
 		await expect(resolveUrl("https://lnkd.in/abc123")).resolves.toBe(post);
@@ -234,9 +349,12 @@ describe("resolveUrl", () => {
 	});
 
 	it("keeps the query string on a non-LinkedIn destination", async () => {
-		serve({
+		serveFetch({
 			"https://lnkd.in/abc123": () =>
-				redirect("https://example.com/article?ref=feed", 301),
+				new Response(null, {
+					status: 301,
+					headers: { location: "https://example.com/article?ref=feed" },
+				}),
 		});
 
 		await expect(resolveUrl("https://lnkd.in/abc123")).resolves.toBe(
@@ -255,7 +373,7 @@ describe("resolveUrl", () => {
 	});
 
 	it("strips LinkedIn query and hash without fetching a non-short link", async () => {
-		const fetchMock = serve({});
+		const fetchMock = serveFetch({});
 
 		await expect(
 			resolveUrl(
