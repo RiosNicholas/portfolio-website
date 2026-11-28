@@ -23,6 +23,7 @@ enum CvCategory {
     EDUCATION
     ACTIVITY
     AWARD
+    CERTIFICATION
 }
 
 enum SkillKind {
