@@ -184,7 +184,7 @@ const cases: SeedCaseStudy[] = [
 	},
 ];
 
-// ─── CV entries (verbatim from src/lib/about-data.ts) ────────────────────────
+// ─── CV entries (copied from the live site) ──────────────────────────────────
 
 type SeedCvEntry = {
 	years: string;
@@ -226,11 +226,6 @@ const education: SeedCvEntry[] = [
 		title: "B.A. Computer Science, Minor in Data Science",
 		where: "Rutgers University · Magna Cum Laude",
 	},
-	{
-		years: "Feb '23 - Nov '23",
-		title: "Certificate in Web Development",
-		where: "CodePath",
-	},
 ];
 
 const activities: SeedCvEntry[] = [
@@ -253,6 +248,67 @@ const activities: SeedCvEntry[] = [
 		years: "Oct '23",
 		title: "Apprentice",
 		where: "#ChangeMakers Summit · Wells Fargo",
+	},
+];
+
+const awards: SeedCvEntry[] = [
+	{
+		years: "2023",
+		title: "Excellence in Leadership Award",
+		where: "Rutgers University-Newark",
+	},
+	{
+		years: "2021",
+		title: "New Jersey State Seal of Biliteracy in Spanish",
+		where: "Elizabeth, NJ",
+	},
+];
+
+const certifications: SeedCvEntry[] = [
+	{
+		years: "Dec '23",
+		title: "Crash Course on Python",
+		where: "Google",
+	},
+	{
+		years: "Sep '23 - Nov '23",
+		title: "Certificate in Intermediate Web Development",
+		where: "CodePath",
+	},
+	{
+		years: "Jul '23",
+		title: "Angular Essentials (Angular 2+ with TypeScript)",
+		where: "Udemy",
+	},
+	{
+		years: "Jul '23",
+		title: "C# Advanced Topics: Prepare for Technical Interviews",
+		where: "Udemy",
+	},
+	{
+		years: "Jun '23",
+		title: "Figma Essential Training: The Basics",
+		where: "LinkedIn",
+	},
+	{
+		years: "Jun '23",
+		title: "The Complete Guide To Build REST API's with ASP.NET and C#",
+		where: "Udemy",
+	},
+	{
+		years: "Jun '23",
+		title: "C# Intermediate: Classes, Interfaces and OOP",
+		where: "Udemy",
+	},
+	{
+		years: "Jun '23",
+		title: "C# Basics for Beginners: Learn C# Fundamentals by Coding",
+		where: "Udemy",
+	},
+	{
+		years: "Feb '23 - May '23",
+		title: "Certificate in Intro to Web Development",
+		where: "CodePath",
 	},
 ];
 
@@ -449,10 +505,24 @@ export async function seedCvEntries(db: PrismaClient) {
 				where: entry.where,
 				sortOrder: index,
 			})),
+			...awards.map((entry, index) => ({
+				category: "AWARD" as const,
+				...dateFields(entry.years, entry.title),
+				title: entry.title,
+				where: entry.where,
+				sortOrder: index,
+			})),
+			...certifications.map((entry, index) => ({
+				category: "CERTIFICATION" as const,
+				...dateFields(entry.years, entry.title),
+				title: entry.title,
+				where: entry.where,
+				sortOrder: index,
+			})),
 		],
 	});
 	console.log(
-		`Seeded ${experience.length + education.length + activities.length} CV entries.`,
+		`Seeded ${experience.length + education.length + activities.length + awards.length + certifications.length} CV entries.`,
 	);
 }
 
