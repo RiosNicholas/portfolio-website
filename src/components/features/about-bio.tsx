@@ -135,7 +135,7 @@ export async function AboutBio() {
 
 	return (
 		<section aria-labelledby="summary" className="shell pt-10 md:pt-14">
-			<div className="flex max-w-5xl flex-col gap-12">
+			<div className="flex flex-col gap-12">
 				<CvSection heading="Summary" id="summary">
 					<div className="flex max-w-prose flex-col gap-4">
 						<Markdown
