@@ -186,7 +186,8 @@ Plain CSS animations are throttled via `:root[data-motion="low"] *` and the
   3 + 9 split at `lg`. The index is a sticky rail of titles and dates that
   highlights the study in view; below `lg` it's a wrapping row of pills
   above the list. Each study is a `bg-surface` card: optional screenshot,
-  title with dates on the right, role and org, then the description beside
+  title (an external link with an up-right arrow when the
+  project has a URL) with dates on the right, role and org, then the description beside
   one key stat, and the tags as pill chips on `surface-raised`.
 - **CV** (`AboutBio`) - on `/about`, each section (Summary, Experience,
   Education, Awards, Activities, Certifications) is a stacked band inside the
