@@ -36,8 +36,8 @@ function YearsCell({ years }: { years: string }) {
 		<div className={cn(CELL_CLASS, "col-span-1 md:col-span-2")}>
 			<CellLabel>Experience</CellLabel>
 			<div>
-				{/* Phones: the number scales with the card. */}
-				<div className="font-semibold text-display text-ink max-md:text-[45cqw] max-md:leading-none">
+				{/* The number scales with the card at every width. */}
+				<div className="font-semibold text-[45cqw] text-ink leading-none">
 					{years === "<1" ? years : <NumberTicker value={Number(years)} />}
 					<sup className="ml-1 align-super font-medium text-ink-muted text-xl tracking-tight md:text-2xl">
 						yrs
