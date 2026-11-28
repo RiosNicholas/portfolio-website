@@ -15,7 +15,7 @@ const subtle = "#bedbff";
 const pop = "#ffd230";
 
 // A still frame of the hero's ASCII field (ascii-field.tsx at t = 0),
-// mirrored so its densest patch sits right of the text. The default font
+// mirrored so its densest patch sits right of the text. The font
 // isn't monospace, so each glyph sits in its own fixed cell.
 const GLYPHS = " .·:-=+*#%@";
 const CELL = 20;
@@ -44,13 +44,11 @@ const field = Array.from({ length: rows * cols }, (_, i) => {
 	return { x, y, glyph, alpha };
 }).filter((cell) => cell.glyph !== " " && cell.alpha > 0.06);
 
-// The site's own face, as static TTFs: Satori can't read next/font's woff2 or
-// a variable font, so each weight the card uses ships as its own file.
-const weights = [500, 600, 700] as const;
-
 export default async function OpengraphImage() {
+	// The site's own face, as static TTFs: Satori can't read next/font's woff2 or
+	// a variable font, so each weight the card uses ships as its own file.
 	const fonts = await Promise.all(
-		weights.map(async (weight) => ({
+		([500, 600, 700] as const).map(async (weight) => ({
 			name: "Schibsted Grotesk",
 			data: await readFile(
 				join(process.cwd(), `src/app/fonts/schibsted-grotesk-${weight}.ttf`),
@@ -124,7 +122,7 @@ export default async function OpengraphImage() {
 							fontSize: 112,
 							fontWeight: 700,
 							lineHeight: 1.05,
-							letterSpacing: -3,
+							letterSpacing: -3, // tight display tracking, px at this size
 						}}
 					>
 						Software Engineer
