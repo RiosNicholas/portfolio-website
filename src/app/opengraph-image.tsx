@@ -1,9 +1,11 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt =
-	"Nicholas Rios - Software Engineer. Web Development, Platform Engineering, Design Systems, Agentic AI.";
+	"Nicholas Rios - Software Engineer. Frontend Architecture, Design Systems & Agentic AI.";
 
 // Light-theme hero tokens as hex: CSS custom properties from globals.css
 // aren't available in this isolated render, and Satori can't parse oklch.
@@ -42,11 +44,21 @@ const field = Array.from({ length: rows * cols }, (_, i) => {
 	return { x, y, glyph, alpha };
 }).filter((cell) => cell.glyph !== " " && cell.alpha > 0.06);
 
-/**
- * Uses Satori's default sans, not next/font - ImageResponse needs fonts
- * loaded as raw buffers, and that isn't worth it for a social card.
- */
-export default function OpengraphImage() {
+// The site's own face, as static TTFs: Satori can't read next/font's woff2 or
+// a variable font, so each weight the card uses ships as its own file.
+const weights = [500, 600, 700] as const;
+
+export default async function OpengraphImage() {
+	const fonts = await Promise.all(
+		weights.map(async (weight) => ({
+			name: "Schibsted Grotesk",
+			data: await readFile(
+				join(process.cwd(), `src/app/fonts/schibsted-grotesk-${weight}.ttf`),
+			),
+			weight,
+			style: "normal" as const,
+		})),
+	);
 	return new ImageResponse(
 		<div
 			style={{
@@ -56,6 +68,8 @@ export default function OpengraphImage() {
 				position: "relative",
 				background: hero,
 				color: "#fff",
+				fontFamily: "Schibsted Grotesk",
+				fontWeight: 500,
 			}}
 		>
 			{field.map(({ x, y, glyph, alpha }) => (
@@ -105,15 +119,22 @@ export default function OpengraphImage() {
 					Nicholas Rios
 				</div>
 				<div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-					<div style={{ fontSize: 104, lineHeight: 1.05 }}>
+					<div
+						style={{
+							fontSize: 112,
+							fontWeight: 700,
+							lineHeight: 1.05,
+							letterSpacing: -3,
+						}}
+					>
 						Software Engineer
 					</div>
-					<div style={{ fontSize: 30, color: subtle }}>
-						Web Development · Platform Engineering · Design Systems · Agentic AI
+					<div style={{ fontSize: 36, fontWeight: 600, color: pop }}>
+						Frontend Architecture, Design Systems &amp; Agentic AI
 					</div>
 				</div>
 			</div>
 		</div>,
-		{ ...size },
+		{ ...size, fonts },
 	);
 }
