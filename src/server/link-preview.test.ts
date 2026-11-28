@@ -40,7 +40,7 @@ function resolveDns() {
 /** Stands in for node:http and node:https. Like Node, it asks the pinned lookup
  * for the address it connects to, and records that address. */
 function serve(
-	routes: Record<string, () => Reply>,
+	routes: Record<string, () => Reply | Error | null>,
 	{ all = true }: { all?: boolean } = {},
 ) {
 	const send = (
@@ -59,7 +59,7 @@ function serve(
 		callback: (res: Reply) => void,
 	) =>
 		Object.assign(new EventEmitter(), {
-			end() {
+			end(this: EventEmitter) {
 				const href = url.href;
 				options.lookup(url.hostname, { all }, (_err, found) => {
 					const address =
@@ -67,7 +67,11 @@ function serve(
 					connections.push({ href, address });
 					const route = routes[href];
 					if (!route) throw new Error(`unexpected request to ${href}`);
-					callback(route());
+					// An Error fails the request, null closes it without a response.
+					const res = route();
+					if (res instanceof Error) this.emit("error", res);
+					else if (res === null) this.emit("close");
+					else callback(res);
 				});
 			},
 		});
@@ -268,15 +272,38 @@ describe("fetchPreviewImage", () => {
 	});
 
 	it("returns null when the request fails", async () => {
-		serve({
-			"https://example.com/post": () => {
-				throw new TypeError("fetch failed");
-			},
-		});
+		serve({ "https://example.com/post": () => new Error("socket hang up") });
 
 		await expect(
 			fetchPreviewImage("https://example.com/post"),
 		).resolves.toBeNull();
+	});
+
+	it("returns null when the connection closes without a response", async () => {
+		serve({ "https://example.com/post": () => null });
+
+		await expect(
+			fetchPreviewImage("https://example.com/post"),
+		).resolves.toBeNull();
+	});
+
+	it("returns null for a URL with credentials", async () => {
+		serve({});
+
+		await expect(
+			fetchPreviewImage("https://user:pw@example.com/post"),
+		).resolves.toBeNull();
+		expect(requests()).toHaveLength(0);
+	});
+
+	it("asks for an uncompressed body on a fresh connection", async () => {
+		serve({ "https://example.com/post": () => html("") });
+
+		await fetchPreviewImage("https://example.com/post");
+		expect(requests()[0]?.[1]).toMatchObject({
+			agent: false,
+			headers: { "accept-encoding": "identity" },
+		});
 	});
 
 	it.each([

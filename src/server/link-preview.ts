@@ -38,6 +38,7 @@ for (const [address, prefix] of [
 /** Resolves the host and returns its addresses, or null unless all are public. */
 async function publicAddresses(url: URL) {
 	if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+	if (url.username || url.password) return null;
 	const addresses = await lookup(url.hostname, { all: true }).catch(() => []);
 	const isPublic =
 		addresses.length > 0 &&
@@ -59,8 +60,14 @@ function requestPinned(
 		const req = send(
 			url,
 			{
-				method: "GET",
-				headers: { "user-agent": USER_AGENT, accept: "text/html" },
+				// No pooled sockets: each request must go through the lookup below.
+				agent: false,
+				// fetch decoded compressed bodies; readHead expects plain text.
+				headers: {
+					"user-agent": USER_AGENT,
+					accept: "text/html",
+					"accept-encoding": "identity",
+				},
 				signal,
 				lookup: (_hostname, options, callback) => {
 					if (options.all) return callback(null, addresses);
@@ -71,6 +78,8 @@ function requestPinned(
 			resolve,
 		);
 		req.on("error", reject);
+		// Settles requests that end without a response, such as an upgrade.
+		req.on("close", () => reject(new Error("closed without a response")));
 		req.end();
 	});
 }
