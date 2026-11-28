@@ -189,6 +189,15 @@ Plain CSS animations are throttled via `:root[data-motion="low"] *` and the
   above the list. Each study is a `bg-surface` card: optional screenshot,
   title with dates on the right, role and org, then the description beside
   one key stat, and the tags as pill chips on `surface-raised`.
+- **CV** (`AboutBio`) - on `/about`, each section (Summary, Experience,
+  Education, Awards, Activities, Certifications) is a full-width band. At
+  `lg` the heading sits in the same 3 + 9 sticky rail as the projects index;
+  below `lg` it sits above the content. Empty sections are hidden. Rows keep
+  the right-aligned date column on wide layouts. Certificates are grouped under
+  their issuer (the part of `where` before " · "), in order of the newest
+  certificate. Each group shows three, then a native `<details>` "Show all N"
+  text link that switches to "Show fewer" (`group-open:`). The rest stay in
+  the HTML.
 - **Buttons** (`ui/button-link.tsx`) - the site's one button, `rounded-full`
   and `h-12`. Variants: `primary` (brand), `secondary` (surface), `pop`
   (amber, hero only), `on-hero` (translucent white). External links get an
