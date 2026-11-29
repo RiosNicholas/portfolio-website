@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AdminButton, AdminSaveStatus } from "~/components/admin/admin-ui";
 
 const LEAVE = "Leave without saving your changes?";
+
+const buttonLabel = (button: Element) =>
+	button.getAttribute("aria-label") ?? button.textContent?.trim();
 
 /** Full editing screen: grouped fields, an optional live preview of the public
  * component, and a save bar that stays in view. Warns before unsaved changes
@@ -34,13 +37,38 @@ export function AdminEditor({
 	children: React.ReactNode;
 }) {
 	const heading = useRef<HTMLHeadingElement>(null);
+	const formRef = useRef<HTMLFormElement>(null);
+	// React renders before it removes the list, so the opener is still in the DOM here.
+	// Saving can reorder rows, so the label finds the opener and the index only catches a renamed row.
+	const [opener] = useState(() => {
+		if (!onClose) return null;
+		const buttons = [
+			...document.querySelectorAll<HTMLButtonElement>("main button"),
+		];
+		const active = document.activeElement as HTMLButtonElement;
+		return { index: buttons.indexOf(active), label: buttonLabel(active) };
+	});
 
 	// The button that opened the editor is gone, so move focus here.
 	useEffect(() => {
 		if (!onClose) return;
 		window.scrollTo(0, 0);
 		heading.current?.focus({ preventScroll: true });
-	}, [onClose]);
+		const form = formRef.current;
+		return () => {
+			// StrictMode runs this cleanup while the form is still mounted, so skip then.
+			requestAnimationFrame(() => {
+				if (!opener || opener.index < 0 || form?.isConnected) return;
+				const buttons = [
+					...document.querySelectorAll<HTMLButtonElement>("main button"),
+				];
+				(
+					buttons.find((button) => buttonLabel(button) === opener.label) ??
+					buttons[opener.index]
+				)?.focus();
+			});
+		};
+	}, [onClose, opener]);
 
 	useEffect(() => {
 		if (!dirty) return;
@@ -68,6 +96,7 @@ export function AdminEditor({
 				e.preventDefault();
 				onSave();
 			}}
+			ref={formRef}
 		>
 			{title && (
 				<h1
