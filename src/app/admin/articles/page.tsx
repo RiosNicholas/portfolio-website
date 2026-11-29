@@ -174,22 +174,23 @@ function ArticleEditor({
 	const [form, setForm] = useState<FormState>(initial);
 	const [error, setError] = useState<string | null>(null);
 
-	const invalidate = () => {
-		utils.article.all.invalidate();
-		utils.mention.topicTags.invalidate();
-	};
+	const invalidate = () =>
+		Promise.all([
+			utils.article.all.invalidate(),
+			utils.mention.topicTags.invalidate(),
+		]);
 
 	const createMutation = api.article.create.useMutation({
-		onSuccess: () => {
-			invalidate();
+		onSuccess: async () => {
+			await invalidate();
 			onSaved("Added");
 			onClose();
 		},
 		onError: (e) => setError(e.message),
 	});
 	const updateMutation = api.article.update.useMutation({
-		onSuccess: () => {
-			invalidate();
+		onSuccess: async () => {
+			await invalidate();
 			onSaved("Saved");
 			onClose();
 		},

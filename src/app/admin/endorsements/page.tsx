@@ -73,8 +73,8 @@ function EndorsementEditor({
 	const [form, setForm] = useState(initial);
 	const [error, setError] = useState<string | null>(null);
 
-	const done = (message: string) => {
-		utils.endorsement.all.invalidate();
+	const done = async (message: string) => {
+		await utils.endorsement.all.invalidate();
 		onSaved(message);
 		onClose();
 	};

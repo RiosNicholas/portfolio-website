@@ -112,7 +112,6 @@ function ProfileForm({ initial }: { initial: ProfileInput }) {
 			onSave={submit}
 			pending={update.isPending}
 			saved={message}
-			title="Edit profile"
 		>
 			{groups.map((g) => (
 				<AdminGroup key={g.title} title={g.title}>

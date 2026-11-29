@@ -1,5 +1,10 @@
--- Expand step: add one column per fact and copy the old values across. Old
--- columns stay (org, where, stats, num) so a rollback still has the data.
+-- Expand step: add one column per fact and copy the old values across. org,
+-- where, stats and num are left untouched. Titles, endorsement roles and two
+-- project roles are rewritten in place. Before rolling back to the old code,
+-- restore those roles:
+--   UPDATE "Endorsement" SET "role" = "role" || ' · ' || "company" WHERE coalesce("company", '') <> '';
+--   UPDATE "CaseStudy" SET "role" = "role" || ' · Capstone' WHERE "id" = 'accountabuddy' AND "context" = 'Capstone';
+--   UPDATE "CaseStudy" SET "role" = 'Solo · Full-stack' WHERE "id" = 'groove-exchange' AND "context" = 'Solo';
 ALTER TABLE "CaseStudy" ADD COLUMN "organization" TEXT,
 ADD COLUMN "context" TEXT,
 ADD COLUMN "highlightValue" TEXT,

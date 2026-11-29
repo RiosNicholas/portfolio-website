@@ -211,22 +211,23 @@ function MentionEditor({
 	const [form, setForm] = useState<FormState>(initial);
 	const [error, setError] = useState<string | null>(null);
 
-	const invalidate = () => {
-		utils.mention.all.invalidate();
-		utils.mention.topicTags.invalidate();
-	};
+	const invalidate = () =>
+		Promise.all([
+			utils.mention.all.invalidate(),
+			utils.mention.topicTags.invalidate(),
+		]);
 
 	const createMutation = api.mention.create.useMutation({
-		onSuccess: () => {
-			invalidate();
+		onSuccess: async () => {
+			await invalidate();
 			onSaved("Added");
 			onClose();
 		},
 		onError: (e) => setError(e.message),
 	});
 	const updateMutation = api.mention.update.useMutation({
-		onSuccess: () => {
-			invalidate();
+		onSuccess: async () => {
+			await invalidate();
 			onSaved("Saved");
 			onClose();
 		},
@@ -338,8 +339,12 @@ function MentionEditor({
 			</AdminGroup>
 
 			<AdminGroup title="Date">
-				<div className="grid grid-cols-3 gap-4 sm:col-span-2">
-					<AdminField htmlFor="year" label="Year">
+				<div className="grid grid-cols-2 gap-4 sm:col-span-2 sm:grid-cols-3">
+					<AdminField
+						className="col-span-2 sm:col-span-1"
+						htmlFor="year"
+						label="Year"
+					>
 						<AdminInput
 							id="year"
 							inputMode="numeric"

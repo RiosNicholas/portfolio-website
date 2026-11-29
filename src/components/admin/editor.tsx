@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { AdminButton, AdminSaveStatus } from "~/components/admin/admin-ui";
 
 const LEAVE = "Leave without saving your changes?";
@@ -20,7 +20,8 @@ export function AdminEditor({
 	onClose,
 	children,
 }: {
-	title: string;
+	/** Omit when the page already has its own heading. */
+	title?: string;
 	dirty: boolean;
 	pending: boolean;
 	error: string | null;
@@ -32,8 +33,13 @@ export function AdminEditor({
 	onClose?: () => void;
 	children: React.ReactNode;
 }) {
+	const heading = useRef<HTMLHeadingElement>(null);
+
+	// The button that opened the editor is gone, so move focus here.
 	useEffect(() => {
-		if (onClose) window.scrollTo(0, 0);
+		if (!onClose) return;
+		window.scrollTo(0, 0);
+		heading.current?.focus({ preventScroll: true });
 	}, [onClose]);
 
 	useEffect(() => {
@@ -63,9 +69,15 @@ export function AdminEditor({
 				onSave();
 			}}
 		>
-			<h1 className="m-0 mb-6 font-semibold text-2xl text-ink tracking-tight md:text-4xl">
-				{title}
-			</h1>
+			{title && (
+				<h1
+					className="m-0 mb-6 font-semibold text-2xl text-ink tracking-tight md:text-4xl"
+					ref={heading}
+					tabIndex={-1}
+				>
+					{title}
+				</h1>
+			)}
 			<div
 				className={
 					preview

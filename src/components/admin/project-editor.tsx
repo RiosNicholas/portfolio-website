@@ -95,8 +95,8 @@ export function ProjectEditor({
 	const set = <K extends keyof Form>(key: K, value: Form[K]) =>
 		setForm((f) => ({ ...f, [key]: value }));
 
-	const onSuccess = (message: string) => () => {
-		utils.caseStudy.all.invalidate();
+	const onSuccess = (message: string) => async () => {
+		await utils.caseStudy.all.invalidate();
 		onSaved(message);
 	};
 	const onError = (e: { message: string }) => setError(e.message);
@@ -159,8 +159,6 @@ export function ProjectEditor({
 			study={{
 				...(project ?? blank),
 				...input,
-				// Keeps the preview's element ids clear of the form's.
-				id: `preview-${linkId}`,
 				title: input.title || "Project title",
 			}}
 		/>

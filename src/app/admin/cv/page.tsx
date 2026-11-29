@@ -116,8 +116,8 @@ function CvEditor({
 	const labels = fieldLabels[form.category];
 	const isCertification = form.category === "CERTIFICATION";
 
-	const done = (message: string) => {
-		utils.cvEntry.all.invalidate();
+	const done = async (message: string) => {
+		await utils.cvEntry.all.invalidate();
 		onSaved(message);
 		onClose();
 	};
@@ -240,7 +240,7 @@ function CvEditor({
 						/>
 					</AdminField>
 				)}
-				{(labels.note || form.note) && (
+				{(labels.note || row?.note) && (
 					<AdminField
 						className="sm:col-span-2"
 						hint={
