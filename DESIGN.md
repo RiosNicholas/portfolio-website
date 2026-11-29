@@ -25,7 +25,7 @@ confident, plain-spoken, dry wit allowed.
 
 - Headlines are plain sentences. No highlighted or marked-up words.
 - Numbers: show them when real. Don't invent metrics. The seeded
-  `CaseStudy` stats and `Endorsement` quotes are real (see README.md
+  `CaseStudy` highlights and `Endorsement` quotes are real (see README.md
   "Content & admin").
 - No gerunds as sentence-starting nouns ("Building", "Shipping"). Lead with
   a verb or a statement.

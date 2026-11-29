@@ -31,8 +31,8 @@ export function AdminDateRange({
 	onChange: (value: DateForm) => void;
 }) {
 	return (
-		<div className="flex flex-col gap-4">
-			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+		<div className="@container flex flex-col gap-4">
+			<div className="grid @lg:grid-cols-2 grid-cols-1 gap-4">
 				<div className="grid grid-cols-2 gap-4">
 					<AdminField htmlFor="startMonth" label="Start month">
 						<AdminSelect

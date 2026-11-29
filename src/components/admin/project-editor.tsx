@@ -159,6 +159,8 @@ export function ProjectEditor({
 			study={{
 				...(project ?? blank),
 				...input,
+				// Keeps the preview's element ids clear of the form's.
+				id: `preview-${linkId}`,
 				title: input.title || "Project title",
 			}}
 		/>
