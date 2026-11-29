@@ -80,13 +80,13 @@ page, not a blue slab; the blue lives in the glyphs.
 
 **Legacy aliases** - `--paper*`, `--ink-2/3/4`, `--accent*`, `--cta-*`,
 `--frosted*`, `--border*` and `--shadow-*` still exist, mapped onto the
-semantic tokens, for `/admin`, the login page, the OG image and shadcn
+semantic tokens, for the login page, the OG image and shadcn
 primitives. Don't use them in public pages.
 
 **Type** - one typeface: Schibsted Grotesk (`next/font`, `--font-schibsted`)
 for display, headings and body. Mono is the system stack, rarely used.
 Public pages use Tailwind's native sizes, one per role, with no custom
-scale. Only `text-display` is custom. Admin keeps defaults.
+scale. Only `text-display` is custom. Admin follows the same scale.
 
 | Role                        | Classes                                      |
 |-----------------------------|----------------------------------------------|
@@ -187,15 +187,17 @@ Plain CSS animations are throttled via `:root[data-motion="low"] *` and the
   highlights the study in view; below `lg` it's a wrapping row of pills
   above the list. Each study is a `bg-surface` card: optional screenshot,
   title (an external link with an up-right arrow when the
-  project has a URL) with dates on the right, role and org, then the description beside
-  one key stat, and the tags as pill chips on `surface-raised`.
+  project has a URL) with dates on the right, role, organization and context
+  (whichever are set), then the description beside the optional highlight
+  figure, and the tags as pill chips on `surface-raised`.
 - **CV** (`AboutBio`) - on `/about`, each section (Summary, Experience,
   Education, Awards, Activities, Certifications) is a stacked band inside the
   `.shell` column, so its right edge lines up with the hero button. Summary
   is capped at `max-w-prose`. At `lg` the heading sits in a 3 + 9 sticky rail like
   the projects index; below `lg` it sits above the content. Empty sections
-  are hidden. Rows keep the right-aligned date column on wide layouts.
-  Certificates are grouped under their `where` (the issuer), in order of the
+  are hidden. Rows keep the right-aligned date column on wide layouts, with
+  location and note under the date.
+  Certificates are grouped under their `organization` (the issuer), in order of the
   newest certificate. Each group shows three, then a native `<details>`
   "Show all N" text link that switches to "Show fewer" (`group-open:`). The
   rest stay in the HTML.
@@ -210,6 +212,11 @@ Plain CSS animations are throttled via `:root[data-motion="low"] *` and the
 - **Contact + footer** (`ContactCta`, `SiteFooter`) - "Let's build
   something good." with LinkedIn and email; the footer is one centered
   muted line: © 2026 Nicholas Rios · New York City Metropolitan Area.
+- **Admin** (`components/admin/`) - same tokens as the public site. A row of
+  section pills on every page. Each section opens on its list; adding or
+  editing opens `AdminEditor`: grouped fields, a save bar pinned to the
+  bottom, and, for projects, CV entries and endorsements, a live preview
+  built from the public component. Store one fact per field.
 - **Custom cursor** (`CustomCursor`) - dot + spring-follow ring, states for
   link/text/photo hover. Only takes over (`data-custom-cursor="on"`) once
   it confirms a real pointer device and has mounted.
