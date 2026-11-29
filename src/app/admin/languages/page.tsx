@@ -1,11 +1,9 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import {
 	AdminBadge,
 	AdminButton,
-	AdminCard,
 	AdminCheckbox,
 	AdminEmptyState,
 	AdminErrorState,
@@ -15,11 +13,12 @@ import {
 	AdminListRow,
 	AdminLoading,
 	AdminPageHeader,
+	AdminRowActions,
 	AdminSaveStatus,
 	useFlash,
 } from "~/components/admin/admin-ui";
+import { AdminEditor, AdminGroup } from "~/components/admin/editor";
 import { SortableList, SortableRow } from "~/components/admin/sortable-list";
-import { useAnimationsEnabled } from "~/lib/use-animations-enabled";
 import { api } from "~/trpc/react";
 
 type LanguageRow = {
@@ -31,14 +30,12 @@ type LanguageRow = {
 };
 
 type FormState = {
-	id: string | null;
 	name: string;
 	level: string;
 	published: boolean;
 };
 
 const emptyForm: FormState = {
-	id: null,
 	name: "",
 	level: "",
 	published: true,
@@ -52,83 +49,26 @@ export default function AdminLanguagesPage() {
 		isError,
 		error: queryError,
 	} = api.language.all.useQuery();
-	const [form, setForm] = useState<FormState>(emptyForm);
+	const [editing, setEditing] = useState<LanguageRow | "new" | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [saved, flash] = useFlash();
-	const formRef = useRef<HTMLDivElement>(null);
-	const animationsEnabled = useAnimationsEnabled();
 
-	const invalidate = () => utils.language.all.invalidate();
+	const close = useCallback(() => setEditing(null), []);
 
-	function startEdit(row: LanguageRow) {
-		setForm({
-			id: row.id,
-			name: row.name,
-			level: row.level,
-			published: row.published,
-		});
-		formRef.current?.scrollIntoView({
-			behavior: animationsEnabled ? "smooth" : "auto",
-			block: "start",
-		});
-	}
-
-	const createMutation = api.language.create.useMutation({
-		onSuccess: () => {
-			invalidate();
-			setForm(emptyForm);
-			flash("Added");
-		},
-		onError: (e) => setError(e.message),
-	});
-	const updateMutation = api.language.update.useMutation({
-		onSuccess: () => {
-			invalidate();
-			setForm(emptyForm);
-			flash("Saved");
-		},
-		onError: (e) => setError(e.message),
-	});
 	const reorderMutation = api.language.reorder.useMutation({
+		onMutate: () => setError(null),
 		onSuccess: () => flash("Order saved"),
-		onSettled: invalidate,
+		onSettled: () => utils.language.all.invalidate(),
 		onError: (e) => setError(e.message),
 	});
 	const deleteMutation = api.language.delete.useMutation({
-		onSuccess: (_data, variables) => {
-			if (variables.id === form.id) setForm(emptyForm);
-			invalidate();
+		onMutate: () => setError(null),
+		onSuccess: () => {
+			utils.language.all.invalidate();
 			flash("Deleted");
 		},
 		onError: (e) => setError(e.message),
 	});
-
-	const pending =
-		createMutation.isPending ||
-		updateMutation.isPending ||
-		deleteMutation.isPending;
-
-	function submit() {
-		setError(null);
-		const payload = {
-			name: form.name.trim(),
-			level: form.level.trim(),
-			published: form.published,
-		};
-		if (!payload.name || !payload.level) {
-			setError("Name and level are required.");
-			return;
-		}
-		if (form.id) {
-			updateMutation.mutate({ id: form.id, ...payload });
-		} else {
-			// New rows go to the end of the list.
-			createMutation.mutate({
-				...payload,
-				sortOrder: (languages?.at(-1)?.sortOrder ?? -1) + 1,
-			});
-		}
-	}
 
 	function reorder(ids: string[]) {
 		utils.language.all.setData(undefined, (prev) =>
@@ -139,56 +79,39 @@ export default function AdminLanguagesPage() {
 		reorderMutation.mutate({ ids });
 	}
 
+	if (editing) {
+		return (
+			<LanguageEditor
+				key={editing === "new" ? "new" : editing.id}
+				onClose={close}
+				onSaved={(message) => {
+					close();
+					flash(message);
+				}}
+				row={editing === "new" ? undefined : editing}
+			/>
+		);
+	}
+
 	return (
 		<div>
 			<AdminPageHeader
+				action={
+					<AdminButton onClick={() => setEditing("new")} variant="primary">
+						New language
+					</AdminButton>
+				}
 				description="The languages on the home page. Drag to change their order. Turn off Published to hide one."
 				title="Languages"
 			/>
 
-			<AdminCard className="mb-8" ref={formRef}>
-				<h2 className="m-0 mb-4 font-display font-semibold text-foreground text-lg">
-					{form.id ? `Edit language - ${form.name}` : "Add language"}
-				</h2>
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<AdminField htmlFor="name" label="Name">
-						<AdminInput
-							id="name"
-							onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-							placeholder="English"
-							value={form.name}
-						/>
-					</AdminField>
-					<AdminField htmlFor="level" label="Level">
-						<AdminInput
-							id="level"
-							onChange={(e) =>
-								setForm((f) => ({ ...f, level: e.target.value }))
-							}
-							placeholder="Native"
-							value={form.level}
-						/>
-					</AdminField>
-					<AdminField label="Published">
-						<AdminCheckbox
-							checked={form.published}
-							label="Visible on the public site"
-							onChange={(checked) =>
-								setForm((f) => ({ ...f, published: checked }))
-							}
-						/>
-					</AdminField>
-				</div>
-				<div className="mt-5 flex gap-2">
-					<AdminButton disabled={pending} onClick={submit} variant="primary">
-						{form.id ? "Save changes" : "Add"}
-					</AdminButton>
-					{form.id && (
-						<AdminButton onClick={() => setForm(emptyForm)}>Cancel</AdminButton>
-					)}
-					<AdminSaveStatus error={error} pending={pending} saved={saved} />
-				</div>
-			</AdminCard>
+			<div className="mb-4">
+				<AdminSaveStatus
+					error={error}
+					pending={deleteMutation.isPending}
+					saved={saved}
+				/>
+			</div>
 
 			{isLoading && <AdminLoading />}
 
@@ -209,31 +132,17 @@ export default function AdminLanguagesPage() {
 							<SortableRow id={row.id} key={row.id}>
 								<AdminListRow
 									actions={
-										<>
-											<AdminButton onClick={() => startEdit(row)} size="sm">
-												<Pencil className="size-3.5" />
-												Edit
-											</AdminButton>
-											<AdminButton
-												onClick={() => {
-													if (confirm(`Delete "${row.name}"?`)) {
-														setError(null);
-														deleteMutation.mutate({ id: row.id });
-													}
-												}}
-												size="sm"
-												variant="danger"
-											>
-												<Trash2 className="size-3.5" />
-												Delete
-											</AdminButton>
-										</>
+										<AdminRowActions
+											name={row.name}
+											onDelete={() => deleteMutation.mutate({ id: row.id })}
+											onEdit={() => setEditing(row)}
+										/>
 									}
 								>
-									<span className="font-display font-semibold text-foreground text-sm">
+									<span className="font-semibold text-ink text-sm">
 										{row.name}
 									</span>
-									<span className="ml-2 font-mono text-(--ink-4) text-xs">
+									<span className="ml-2 text-ink-muted text-sm">
 										{row.level}
 									</span>
 									{!row.published && <AdminBadge>Unpublished</AdminBadge>}
@@ -244,5 +153,100 @@ export default function AdminLanguagesPage() {
 				</SortableList>
 			)}
 		</div>
+	);
+}
+
+function LanguageEditor({
+	row,
+	onClose,
+	onSaved,
+}: {
+	row?: LanguageRow;
+	onClose: () => void;
+	onSaved: (message: string) => void;
+}) {
+	const utils = api.useUtils();
+	const [initial] = useState<FormState>(
+		row
+			? { name: row.name, level: row.level, published: row.published }
+			: emptyForm,
+	);
+	const [form, setForm] = useState(initial);
+	const [error, setError] = useState<string | null>(null);
+
+	const done = async (message: string) => {
+		await utils.language.all.invalidate();
+		onSaved(message);
+	};
+	const create = api.language.create.useMutation({
+		onSuccess: () => done("Added"),
+		onError: (e) => setError(e.message),
+	});
+	const update = api.language.update.useMutation({
+		onSuccess: () => done("Saved"),
+		onError: (e) => setError(e.message),
+	});
+
+	function submit() {
+		setError(null);
+		const payload = {
+			name: form.name.trim(),
+			level: form.level.trim(),
+			published: form.published,
+		};
+		if (!payload.name || !payload.level) {
+			setError("Add a name and level.");
+			return;
+		}
+		if (row) {
+			update.mutate({ id: row.id, ...payload });
+		} else {
+			// New rows go to the end of the list.
+			const last = utils.language.all.getData()?.at(-1);
+			create.mutate({
+				...payload,
+				sortOrder: (last?.sortOrder ?? -1) + 1,
+			});
+		}
+	}
+
+	return (
+		<AdminEditor
+			dirty={JSON.stringify(form) !== JSON.stringify(initial)}
+			error={error}
+			onClose={onClose}
+			onSave={submit}
+			pending={create.isPending || update.isPending}
+			saveLabel={row ? undefined : "Add language"}
+			title={row ? "Edit language" : "New language"}
+		>
+			<AdminGroup title="Details">
+				<AdminField htmlFor="name" label="Name">
+					<AdminInput
+						id="name"
+						onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+						placeholder="English"
+						value={form.name}
+					/>
+				</AdminField>
+				<AdminField htmlFor="level" label="Level">
+					<AdminInput
+						id="level"
+						onChange={(e) => setForm((f) => ({ ...f, level: e.target.value }))}
+						placeholder="Native"
+						value={form.level}
+					/>
+				</AdminField>
+				<AdminField label="Published">
+					<AdminCheckbox
+						checked={form.published}
+						label="Visible on the public site"
+						onChange={(checked) =>
+							setForm((f) => ({ ...f, published: checked }))
+						}
+					/>
+				</AdminField>
+			</AdminGroup>
+		</AdminEditor>
 	);
 }
