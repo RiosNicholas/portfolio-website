@@ -161,14 +161,11 @@ function CvEditor({
 		}
 	}
 
-	// CvEntry still types the legacy `where` column, so the preview sets it.
 	const now = new Date();
 	const previewEntry: CvEntry = {
 		...data,
 		id: row?.id ?? "preview",
 		title: data.title || labels.title,
-		years: null,
-		where: "",
 		sortOrder: row?.sortOrder ?? 0,
 		createdAt: now,
 		updatedAt: now,
