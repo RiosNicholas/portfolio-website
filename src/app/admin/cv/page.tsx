@@ -19,6 +19,7 @@ import {
 } from "~/components/admin/admin-ui";
 import { AdminDateRange } from "~/components/admin/date-range";
 import { AdminEditor, AdminGroup } from "~/components/admin/editor";
+import { Certifications } from "~/components/features/certifications";
 import { CvRows } from "~/components/features/cv-rows";
 import {
 	type DateForm,
@@ -180,7 +181,13 @@ function CvEditor({
 			onClose={onClose}
 			onSave={submit}
 			pending={pending}
-			preview={<CvRows entries={[previewEntry]} />}
+			preview={
+				isCertification ? (
+					<Certifications entries={[previewEntry]} />
+				) : (
+					<CvRows entries={[previewEntry]} />
+				)
+			}
 			saveLabel={row ? undefined : "Add entry"}
 			title={row ? "Edit entry" : "New entry"}
 		>
