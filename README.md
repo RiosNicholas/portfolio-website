@@ -8,7 +8,7 @@ redeploy. Built with Next.js 15, React 19, Prisma, and NextAuth v5.
 
 - **Home**: hero, skills grid, languages, globe, and recommendations.
 - **About**: bio and CV.
-- **Projects**: case studies with headline stats.
+- **Projects**: case studies with an optional highlight figure.
 - **Writing**: Markdown articles and links to posts elsewhere, filterable by tag.
 - **Resume**: `/resume` with a PDF download.
 - **Admin**: login-gated editing for all of the above.
