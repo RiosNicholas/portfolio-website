@@ -37,7 +37,7 @@ export function Endorsements({
 								name={e.name}
 								profileUrl={e.linkedinUrl}
 								quote={e.quote}
-								role={e.role}
+								role={[e.role, e.company].filter(Boolean).join(" · ")}
 							/>
 						</Reveal>
 					</li>

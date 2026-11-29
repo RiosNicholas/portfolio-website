@@ -54,40 +54,42 @@ export function LoginForm({ returnUrl }: LoginFormProps) {
 	}
 
 	return (
-		<AdminCard className="mt-8">
-			<form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-				<AdminField htmlFor="username" label="Username">
-					<AdminInput
-						autoComplete="username"
-						id="username"
-						name="username"
-						onChange={(e) => setUsername(e.target.value)}
-						required
-						value={username}
-					/>
-				</AdminField>
-				<AdminField htmlFor="password" label="Password">
-					<AdminInput
-						autoComplete="current-password"
-						id="password"
-						name="password"
-						onChange={(e) => setPassword(e.target.value)}
-						required
-						type="password"
-						value={password}
-					/>
-				</AdminField>
+		<div className="mt-8">
+			<AdminCard>
+				<form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+					<AdminField htmlFor="username" label="Username">
+						<AdminInput
+							autoComplete="username"
+							id="username"
+							name="username"
+							onChange={(e) => setUsername(e.target.value)}
+							required
+							value={username}
+						/>
+					</AdminField>
+					<AdminField htmlFor="password" label="Password">
+						<AdminInput
+							autoComplete="current-password"
+							id="password"
+							name="password"
+							onChange={(e) => setPassword(e.target.value)}
+							required
+							type="password"
+							value={password}
+						/>
+					</AdminField>
 
-				{error && (
-					<p className="font-mono text-(--destructive) text-xs" role="alert">
-						{error}
-					</p>
-				)}
+					{error && (
+						<p className="font-mono text-(--destructive) text-xs" role="alert">
+							{error}
+						</p>
+					)}
 
-				<AdminButton disabled={pending} type="submit" variant="primary">
-					{pending ? "Signing in…" : "Sign in"}
-				</AdminButton>
-			</form>
-		</AdminCard>
+					<AdminButton disabled={pending} type="submit" variant="primary">
+						{pending ? "Signing in…" : "Sign in"}
+					</AdminButton>
+				</form>
+			</AdminCard>
+		</div>
 	);
 }

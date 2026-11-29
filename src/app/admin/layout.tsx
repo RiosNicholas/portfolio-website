@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { AdminNav } from "~/components/admin/admin-nav";
 import { isAdminUserId } from "~/server/api/trpc";
 import { auth } from "~/server/auth";
 import { TRPCReactProvider } from "~/trpc/react";
@@ -39,7 +40,8 @@ export default async function AdminLayout({
 				    regardless of specificity - so `pt-28` on the `.shell` element
 				    computes to 0px. Same split every public page uses (see
 				    about/page.tsx + about-hero.tsx). */}
-				<div className="mx-auto w-full max-w-5xl pt-24 pb-16 md:pt-28 md:pb-20">
+				<div className="mx-auto w-full max-w-6xl pt-20 pb-16 md:pt-24 md:pb-20">
+					<AdminNav />
 					{children}
 				</div>
 			</main>

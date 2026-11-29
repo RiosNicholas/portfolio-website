@@ -10,7 +10,9 @@ export const cvEntryInput = z
 	.object({
 		category: z.nativeEnum(CvCategory),
 		title: z.string().min(1),
-		where: z.string().min(1),
+		organization: z.string().nullish(),
+		location: z.string().nullish(),
+		note: z.string().nullish(),
 	})
 	.extend(dateFieldsSchema.shape);
 

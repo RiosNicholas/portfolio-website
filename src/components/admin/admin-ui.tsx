@@ -1,7 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
-import Link from "next/link";
+import { ChevronDown, Pencil, Trash2 } from "lucide-react";
 import type {
 	ButtonHTMLAttributes,
 	InputHTMLAttributes,
@@ -11,10 +10,7 @@ import type {
 import { useEffect, useRef, useState } from "react";
 import { cn } from "~/lib/utils";
 
-/** Small set of styled form primitives for `/admin`'s CRUD pages. Not a
- * general-purpose library - built to match the site's existing design
- * tokens (`--paper-2`/`--border`/`--r-md`/`--cta-bg`, `font-mono` labels)
- * rather than pulling in an unstyled default form kit. */
+/** Form and list primitives for `/admin`. */
 
 export function AdminLabel({
 	children,
@@ -25,7 +21,7 @@ export function AdminLabel({
 }) {
 	return (
 		<label
-			className="mb-1.5 block font-medium font-mono text-(--ink-3) text-xs uppercase tracking-wider"
+			className="mb-1.5 block font-medium text-ink text-sm"
 			htmlFor={htmlFor}
 		>
 			{children}
@@ -34,7 +30,7 @@ export function AdminLabel({
 }
 
 const fieldCls =
-	"w-full rounded-(--r-md) border border-(--border-2) bg-(--paper-2) px-3 py-2 font-sans text-foreground text-sm outline-none transition-colors placeholder:text-(--ink-4) focus-visible:border-(--accent)";
+	"min-h-11 w-full rounded-2xl border border-border bg-ground px-4 py-2 text-base text-ink outline-none transition-colors placeholder:text-ink-muted focus-visible:border-brand disabled:opacity-60";
 
 export function AdminInput(props: InputHTMLAttributes<HTMLInputElement>) {
 	const { className, ...rest } = props;
@@ -67,7 +63,7 @@ export function AdminSelect(props: SelectHTMLAttributes<HTMLSelectElement>) {
 			/>
 			<ChevronDown
 				aria-hidden="true"
-				className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-(--ink-3)"
+				className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-muted"
 			/>
 		</div>
 	);
@@ -90,7 +86,7 @@ export function AdminField({
 		<div className={className}>
 			<AdminLabel htmlFor={htmlFor}>{label}</AdminLabel>
 			{children}
-			{hint && <p className="mt-1 font-mono text-(--ink-4) text-xs">{hint}</p>}
+			{hint && <p className="mt-1 mb-0 text-ink-muted text-sm">{hint}</p>}
 		</div>
 	);
 }
@@ -105,10 +101,10 @@ export function AdminCheckbox({
 	onChange: (checked: boolean) => void;
 }) {
 	return (
-		<label className="flex cursor-pointer items-center gap-2 font-medium font-sans text-foreground text-sm">
+		<label className="flex min-h-11 cursor-pointer items-center gap-2 font-medium text-base text-ink">
 			<input
 				checked={checked}
-				className="size-4 accent-(--accent)"
+				className="size-4 accent-brand"
 				onChange={(e) => onChange(e.target.checked)}
 				type="checkbox"
 			/>
@@ -121,17 +117,14 @@ type ButtonVariant = "primary" | "ghost" | "danger";
 type ButtonSize = "sm" | "md";
 
 const buttonVariants: Record<ButtonVariant, string> = {
-	primary:
-		"bg-(--cta-bg) text-(--cta-ink) shadow-(--shadow-pop) hover:bg-(--cta-bg-hover) hover:-translate-y-0.5",
-	ghost:
-		"border border-(--border-2) bg-(--frosted) text-foreground hover:bg-(--frosted-2)",
-	danger:
-		"border border-(--border-2) bg-transparent text-(--destructive) hover:border-(--destructive) hover:bg-red-500/10",
+	primary: "bg-brand text-on-brand hover:bg-brand-hover",
+	ghost: "bg-surface-hover text-ink hover:bg-brand-soft",
+	danger: "text-destructive hover:bg-destructive/10",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-	sm: "px-3 py-1.5 text-xs",
-	md: "px-4 py-2 text-sm",
+	sm: "min-h-9 px-3 text-sm",
+	md: "min-h-11 px-5 text-base",
 };
 
 export function AdminButton({
@@ -146,7 +139,7 @@ export function AdminButton({
 	return (
 		<button
 			className={cn(
-				"inline-flex items-center gap-1.5 whitespace-nowrap rounded-(--r-md) font-display font-semibold tracking-tight transition duration-200 ease-out disabled:pointer-events-none disabled:opacity-50",
+				"inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50",
 				buttonSizes[size],
 				buttonVariants[variant],
 				className,
@@ -189,8 +182,8 @@ export function AdminSaveStatus({
 		<p
 			aria-live="polite"
 			className={cn(
-				"min-w-0 self-center font-mono text-xs",
-				error ? "text-(--destructive)" : "text-(--ink-3)",
+				"m-0 min-w-0 self-center text-sm",
+				error ? "text-destructive" : "text-ink-muted",
 			)}
 		>
 			{error ?? (pending ? "Saving…" : saved)}
@@ -198,26 +191,8 @@ export function AdminSaveStatus({
 	);
 }
 
-export function AdminCard({
-	children,
-	className,
-	ref,
-}: {
-	children: React.ReactNode;
-	className?: string;
-	ref?: React.Ref<HTMLDivElement>;
-}) {
-	return (
-		<div
-			className={cn(
-				"rounded-(--r-lg) border border-border bg-(--paper-2) p-5 shadow-(--shadow-card)",
-				className,
-			)}
-			ref={ref}
-		>
-			{children}
-		</div>
-	);
+export function AdminCard({ children }: { children: React.ReactNode }) {
+	return <div className="rounded-3xl bg-surface p-card">{children}</div>;
 }
 
 export function AdminList({ children }: { children: React.ReactNode }) {
@@ -232,18 +207,49 @@ export function AdminListRow({
 	actions?: React.ReactNode;
 }) {
 	return (
-		<div className="flex flex-col gap-3 rounded-(--r-md) border border-border bg-(--paper-2) px-4 py-3 shadow-(--shadow-card) transition duration-200 ease-out hover:border-(--border-2) hover:shadow-(--shadow-pop) sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+		<div className="flex flex-col gap-3 rounded-3xl bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
 			<div className="min-w-0 flex-1">{children}</div>
 			<div className="flex shrink-0 gap-2">{actions}</div>
 		</div>
 	);
 }
 
+/** Edit and Delete for a list row. Delete asks first, naming the row. */
+export function AdminRowActions({
+	name,
+	onEdit,
+	onDelete,
+}: {
+	name: string;
+	onEdit: () => void;
+	onDelete: () => void;
+}) {
+	return (
+		<>
+			<AdminButton aria-label={`Edit ${name}`} onClick={onEdit} size="sm">
+				<Pencil aria-hidden className="size-3.5" />
+				Edit
+			</AdminButton>
+			<AdminButton
+				aria-label={`Delete ${name}`}
+				onClick={() => {
+					if (confirm(`Delete "${name}"? This can't be undone.`)) onDelete();
+				}}
+				size="sm"
+				variant="danger"
+			>
+				<Trash2 aria-hidden className="size-3.5" />
+				Delete
+			</AdminButton>
+		</>
+	);
+}
+
 type BadgeTone = "accent" | "muted";
 
 const badgeTones: Record<BadgeTone, string> = {
-	accent: "bg-(--accent) text-(--marker-ink)",
-	muted: "bg-(--frosted-2) text-(--ink-3)",
+	accent: "bg-brand-soft text-brand-strong",
+	muted: "bg-surface-hover text-ink-muted",
 };
 
 export function AdminBadge({
@@ -256,7 +262,7 @@ export function AdminBadge({
 	return (
 		<span
 			className={cn(
-				"inline-flex shrink-0 items-center rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider",
+				"inline-flex shrink-0 items-center rounded-full px-2 py-0.5 font-medium text-xs",
 				badgeTones[tone],
 			)}
 		>
@@ -267,44 +273,41 @@ export function AdminBadge({
 
 export function AdminSectionLabel({ children }: { children: React.ReactNode }) {
 	return (
-		<h2 className="mb-3 font-medium font-mono text-(--accent-text) text-xs uppercase tracking-wider">
-			{children}
-		</h2>
+		<h2 className="m-0 mb-3 font-semibold text-ink text-lg">{children}</h2>
 	);
 }
 
 export function AdminLoading() {
-	return <p className="font-mono text-(--ink-3) text-sm">Loading…</p>;
+	return <p className="text-ink-muted text-sm">Loading…</p>;
 }
 
 export function AdminPageHeader({
 	title,
 	description,
+	action,
 }: {
 	title: string;
 	description: string;
+	action?: React.ReactNode;
 }) {
 	return (
-		<div className="mb-8">
-			<Link
-				className="inline-flex items-center gap-1.5 font-medium font-mono text-(--ink-3) text-xs uppercase tracking-wider hover:text-(--accent-text)"
-				href="/admin"
-			>
-				← Admin
-			</Link>
-			<h1 className="mt-3 mb-0 font-display font-semibold text-3xl text-foreground leading-none tracking-tighter md:text-4xl">
-				{title}
-			</h1>
-			<p className="mt-2 max-w-prose font-normal font-sans text-(--ink-2) text-sm leading-relaxed">
-				{description}
-			</p>
+		<div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+			<div>
+				<h1 className="m-0 font-semibold text-2xl text-ink tracking-tight md:text-4xl">
+					{title}
+				</h1>
+				<p className="mt-2 mb-0 max-w-prose text-base text-ink-muted">
+					{description}
+				</p>
+			</div>
+			{action}
 		</div>
 	);
 }
 
 export function AdminEmptyState({ children }: { children: React.ReactNode }) {
 	return (
-		<p className="rounded-(--r-lg) border border-(--border) border-dashed p-6 text-center font-mono text-(--ink-3) text-sm">
+		<p className="rounded-3xl border border-border border-dashed p-6 text-center text-ink-muted">
 			{children}
 		</p>
 	);
@@ -312,7 +315,7 @@ export function AdminEmptyState({ children }: { children: React.ReactNode }) {
 
 export function AdminErrorState({ children }: { children: React.ReactNode }) {
 	return (
-		<p className="rounded-(--r-lg) border border-(--destructive) border-dashed p-6 text-center font-mono text-(--destructive) text-xs">
+		<p className="rounded-3xl border border-destructive border-dashed p-6 text-center text-destructive text-sm">
 			{children}
 		</p>
 	);

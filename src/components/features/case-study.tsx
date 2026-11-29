@@ -1,14 +1,12 @@
 import { ArrowUpRight } from "lucide-react";
 import { MediaFigure } from "~/components/ui/media-figure";
 import { Reveal } from "~/components/ui/reveal";
-import { caseTitle, keyFigure } from "~/lib/case-study";
 import { formatDateRange } from "~/lib/dates";
 import { projectMedia } from "~/lib/media";
 import type { CaseStudy as CaseStudyData } from "../../../generated/prisma";
 
 export function CaseStudy({ study }: { study: CaseStudyData }) {
 	const media = projectMedia[study.id];
-	const figure = keyFigure(study);
 	const dates = formatDateRange(study);
 
 	return (
@@ -37,12 +35,12 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
 								rel="noopener noreferrer"
 								target="_blank"
 							>
-								{caseTitle(study)}
+								{study.title}
 								<ArrowUpRight aria-hidden className="mt-1 size-5 shrink-0" />
 								<span className="sr-only">(opens in a new tab)</span>
 							</a>
 						) : (
-							caseTitle(study)
+							study.title
 						)}
 					</h2>
 					{dates && (
@@ -50,16 +48,20 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
 					)}
 				</div>
 				<p className="mt-4 mb-0 text-ink-muted text-sm">
-					{study.role} · {study.org}
+					{[study.role, study.organization, study.context]
+						.filter(Boolean)
+						.join(" · ")}
 				</p>
 				<div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_auto]">
 					<p className="m-0 max-w-prose text-base">{study.description}</p>
-					{figure && (
+					{study.highlightValue && (
 						<p className="m-0 md:text-right">
 							<span className="block font-semibold text-xl tracking-tight md:text-2xl">
-								{figure.v}
+								{study.highlightValue}
 							</span>
-							<span className="text-ink-muted text-sm">{figure.k}</span>
+							<span className="text-ink-muted text-sm">
+								{study.highlightLabel}
+							</span>
 						</p>
 					)}
 				</div>

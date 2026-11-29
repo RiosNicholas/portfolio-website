@@ -1,72 +1,25 @@
 import Link from "next/link";
-
-const sections = [
-	{
-		href: "/admin/profile",
-		title: "Profile",
-		description: "Your intro, summary, status, location and page intros.",
-	},
-	{
-		href: "/admin/case-studies",
-		title: "Case studies",
-		description: "The projects on the Projects page.",
-	},
-	{
-		href: "/admin/endorsements",
-		title: "Endorsements",
-		description: "The recommendations on the home page.",
-	},
-	{
-		href: "/admin/cv",
-		title: "CV entries",
-		description:
-			"Experience, education, activities, awards and certifications on the About page.",
-	},
-	{
-		href: "/admin/skills",
-		title: "Skills & tools",
-		description: "Skills and favorite tools on the home page.",
-	},
-	{
-		href: "/admin/languages",
-		title: "Languages",
-		description: "Languages on the home page.",
-	},
-	{
-		href: "/admin/articles",
-		title: "Articles",
-		description: "Posts on the Writing page.",
-	},
-	{
-		href: "/admin/mentions",
-		title: "Mentions",
-		description:
-			"Links to your work on other sites, shown on the Writing page.",
-	},
-];
+import { AdminPageHeader } from "~/components/admin/admin-ui";
+import { adminSections } from "~/components/admin/sections";
 
 export default function AdminPage() {
 	return (
 		<div>
-			<h1 className="m-0 font-display font-semibold text-4xl text-foreground leading-none tracking-tighter md:text-5xl">
-				Admin
-			</h1>
-			<p className="mt-3 max-w-prose font-normal font-sans text-(--ink-2) text-base leading-relaxed">
-				Content lives in Postgres now - edits here show up on the public site on
-				the next request, no redeploy needed.
-			</p>
-
-			<div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
-				{sections.map((section) => (
+			<AdminPageHeader
+				description="Saved changes show up on the site right away."
+				title="Admin"
+			/>
+			<div className="grid grid-cols-1 gap-card sm:grid-cols-2 lg:grid-cols-4">
+				{adminSections.map((section) => (
 					<Link
-						className="group flex flex-col gap-1.5 rounded-(--r-lg) border border-border bg-(--paper-2) p-5 no-underline shadow-(--shadow-card) transition duration-200 ease-out hover:border-(--border-2) hover:shadow-(--shadow-pop)"
+						className="flex flex-col gap-1 rounded-3xl bg-surface p-card no-underline transition-colors hover:bg-surface-hover"
 						href={section.href}
 						key={section.href}
 					>
-						<span className="font-display font-semibold text-foreground text-lg transition-colors group-hover:text-(--accent-text)">
+						<span className="font-semibold text-ink text-lg">
 							{section.title}
 						</span>
-						<span className="font-mono text-(--ink-3) text-xs">
+						<span className="text-ink-muted text-sm">
 							{section.description}
 						</span>
 					</Link>

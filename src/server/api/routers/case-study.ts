@@ -7,7 +7,6 @@ import {
 	createTRPCRouter,
 	publicProcedure,
 } from "~/server/api/trpc";
-import { getFeaturedCaseStudies } from "~/server/data/case-studies";
 
 export const caseStudyRouter = createTRPCRouter({
 	// Read straight from the database, not the data cache, so /admin never
@@ -15,7 +14,6 @@ export const caseStudyRouter = createTRPCRouter({
 	all: publicProcedure.query(({ ctx }) =>
 		ctx.db.caseStudy.findMany({ orderBy: { sortOrder: "asc" } }),
 	),
-	featured: publicProcedure.query(() => getFeaturedCaseStudies()),
 
 	create: adminProcedure
 		.input(caseStudyInput)
