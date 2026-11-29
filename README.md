@@ -137,11 +137,11 @@ The integration sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for you. Map
 `next build`. Its behavior depends on the Vercel environment:
 
 - **Production**: runs `prisma migrate deploy`, then
-  `prisma/backfill-dates.ts`, then `scripts/seed-if-empty.ts`. The seed step
-  fills only tables that are still empty, so it never overwrites admin edits.
-- **Preview**: runs migrations and the date backfill against the preview's
-  own Neon branch, only when `DATABASE_URL_UNPOOLED` is on a different host
-  than `DIRECT_URL`. Otherwise it skips them. Previews never seed.
+  `scripts/seed-if-empty.ts`. The seed step fills only tables that are still
+  empty, so it never overwrites admin edits.
+- **Preview**: runs migrations against the preview's own Neon branch, only
+  when `DATABASE_URL_UNPOOLED` is on a different host than `DIRECT_URL`.
+  Otherwise it skips them. Previews never seed.
 
 ### Domain
 

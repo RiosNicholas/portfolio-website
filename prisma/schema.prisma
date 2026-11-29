@@ -34,18 +34,13 @@ enum SkillKind {
 model CaseStudy {
   id             String   @id // reuse existing slugs verbatim ("risk-agents", "evangeliu", ...) -
   // load-bearing as /work#<id> anchors in case-study.tsx / work-teaser.tsx
-  num            String   @default("") // legacy, drop after the split fields ship
-  year           String?
   startYear      Int?
   startMonth     Int?
   endYear        Int?
   endMonth       Int?
   present        Boolean  @default(false)
   title          String
-  titleEm        String?
-  titleSuffix    String?
   role           String
-  org            String   @default("") // legacy
   organization   String?
   context        String?
   highlightValue String?
@@ -53,13 +48,9 @@ model CaseStudy {
   description    String
   url            String?
   tags           String[]
-  stats          Json     @default("[]") // legacy
-  featured       Boolean  @default(false)
   sortOrder      Int      @default(0)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
-
-  @@index([featured])
 }
 
 model Endorsement {
@@ -81,14 +72,12 @@ model Endorsement {
 model CvEntry {
   id           String     @id @default(cuid())
   category     CvCategory
-  years        String?
   startYear    Int?
   startMonth   Int?
   endYear      Int?
   endMonth     Int?
   present      Boolean    @default(false)
   title        String
-  where        String     @default("") // legacy
   organization String?
   location     String?
   note         String?

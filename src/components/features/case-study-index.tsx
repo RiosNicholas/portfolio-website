@@ -37,7 +37,7 @@ export function CaseStudyIndex({ studies }: { studies: CaseStudyData[] }) {
 						>
 							{study.title}
 							<span className="hidden font-normal text-ink-muted lg:block">
-								{formatDateRange(study) || study.year}
+								{formatDateRange(study)}
 							</span>
 						</a>
 					</li>
