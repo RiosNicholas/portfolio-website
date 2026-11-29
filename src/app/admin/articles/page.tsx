@@ -1,13 +1,11 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
 	AdminBadge,
 	AdminButton,
-	AdminCard,
 	AdminCheckbox,
 	AdminEmptyState,
 	AdminErrorState,
@@ -18,12 +16,14 @@ import {
 	AdminListRow,
 	AdminLoading,
 	AdminPageHeader,
+	AdminRowActions,
 	AdminSaveStatus,
 	AdminTextarea,
 	useFlash,
 } from "~/components/admin/admin-ui";
+import { AdminEditor, AdminGroup } from "~/components/admin/editor";
 import { AdminTopicTagInput } from "~/components/admin/topic-tag-input";
-import { useAnimationsEnabled } from "~/lib/use-animations-enabled";
+import { slugify } from "~/lib/slugify";
 import { articleInput } from "~/server/api/schemas/article";
 import { api } from "~/trpc/react";
 
@@ -37,19 +37,9 @@ type ArticleRow = {
 	published: boolean;
 };
 
-type FormState = {
-	id: string | null;
-	slug: string;
-	slugLocked: boolean;
-	title: string;
-	summary: string;
-	topicTags: string[];
-	published: boolean;
-	body: string;
-};
+type FormState = Omit<ArticleRow, "id"> & { slugLocked: boolean };
 
 const emptyForm: FormState = {
-	id: null,
 	slug: "",
 	slugLocked: false,
 	title: "",
@@ -59,14 +49,15 @@ const emptyForm: FormState = {
 	body: "",
 };
 
-const slugify = (value: string) =>
-	value
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "");
+const issueText: Record<string, string> = {
+	slug: "Link ID must use lowercase words joined by hyphens.",
+	title: "Add a title.",
+	summary: "Add a summary.",
+	body: "Add the article body.",
+};
 
 const previewCls =
-	"space-y-3 font-sans text-(--ink-2) text-sm leading-relaxed [&_:is(h1,h2,h3)]:font-display [&_:is(h1,h2,h3)]:font-semibold [&_:is(h1,h2,h3)]:text-foreground [&_:is(h1,h2,h3)]:text-lg [&_a]:text-(--accent-text) [&_a]:underline [&_blockquote]:border-(--border-2) [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_code]:rounded-(--r-sm) [&_code]:bg-(--frosted-2) [&_code]:px-1 [&_code]:font-mono [&_code]:text-xs [&_img]:h-auto [&_img]:max-w-full [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5";
+	"space-y-3 text-ink text-sm leading-relaxed [&_:is(h1,h2,h3)]:font-semibold [&_:is(h1,h2,h3)]:text-ink [&_:is(h1,h2,h3)]:text-lg [&_a]:text-brand-strong [&_a]:underline [&_blockquote]:border-border [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_code]:rounded-md [&_code]:bg-surface-hover [&_code]:px-1 [&_code]:font-mono [&_code]:text-xs [&_img]:h-auto [&_img]:max-w-full [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5";
 
 export default function AdminArticlesPage() {
 	const utils = api.useUtils();
@@ -76,196 +67,54 @@ export default function AdminArticlesPage() {
 		isError,
 		error: queryError,
 	} = api.article.all.useQuery();
-	const [form, setForm] = useState<FormState>(emptyForm);
+	const [editing, setEditing] = useState<ArticleRow | "new" | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [saved, flash] = useFlash();
-	const formRef = useRef<HTMLDivElement>(null);
-	const animationsEnabled = useAnimationsEnabled();
+	const close = useCallback(() => setEditing(null), []);
 
-	const { data: tagSuggestions = [] } = api.mention.topicTags.useQuery();
-
-	const invalidate = () =>
-		Promise.all([
-			utils.article.all.invalidate(),
-			utils.mention.topicTags.invalidate(),
-		]);
-
-	function startEdit(row: ArticleRow) {
-		setForm({
-			id: row.id,
-			slug: row.slug,
-			slugLocked: true,
-			title: row.title,
-			summary: row.summary,
-			topicTags: row.topicTags,
-			published: row.published,
-			body: row.body,
-		});
-		formRef.current?.scrollIntoView({
-			behavior: animationsEnabled ? "smooth" : "auto",
-			block: "start",
-		});
-	}
-
-	const createMutation = api.article.create.useMutation({
-		onSuccess: () => {
-			invalidate();
-			setForm(emptyForm);
-			flash("Added");
-		},
-		onError: (e) => setError(e.message),
-	});
-	const updateMutation = api.article.update.useMutation({
-		onSuccess: () => {
-			invalidate();
-			setForm(emptyForm);
-			flash("Saved");
-		},
-		onError: (e) => setError(e.message),
-	});
 	const deleteMutation = api.article.delete.useMutation({
-		onSuccess: (_data, variables) => {
-			if (variables.id === form.id) setForm(emptyForm);
-			invalidate();
+		onSuccess: () => {
+			utils.article.all.invalidate();
+			utils.mention.topicTags.invalidate();
 			flash("Deleted");
 		},
 		onError: (e) => setError(e.message),
 	});
 
-	const pending =
-		createMutation.isPending ||
-		updateMutation.isPending ||
-		deleteMutation.isPending;
-
-	function submit() {
+	function open(value: ArticleRow | "new") {
 		setError(null);
-		const parsed = articleInput.safeParse({
-			slug: form.slug.trim(),
-			title: form.title.trim(),
-			summary: form.summary.trim(),
-			body: form.body,
-			topicTags: form.topicTags,
-			published: form.published,
-		});
-		if (!parsed.success) {
-			setError(
-				parsed.error.issues.map((i) => `${i.path[0]}: ${i.message}`).join(", "),
-			);
-			return;
-		}
-		if (form.id) {
-			updateMutation.mutate({ id: form.id, ...parsed.data });
-		} else {
-			createMutation.mutate(parsed.data);
-		}
+		setEditing(value);
+	}
+
+	if (editing) {
+		return (
+			<ArticleEditor
+				key={editing === "new" ? "new" : editing.id}
+				onClose={close}
+				onSaved={flash}
+				row={editing === "new" ? undefined : editing}
+			/>
+		);
 	}
 
 	return (
 		<div>
 			<AdminPageHeader
+				action={
+					<AdminButton onClick={() => open("new")} variant="primary">
+						New article
+					</AdminButton>
+				}
 				description="Posts you write here for the Writing page. Each one gets its own page on the site. Turn off Published to keep a post as a draft."
 				title="Articles"
 			/>
-
-			<AdminCard className="mb-8" ref={formRef}>
-				<h2 className="m-0 mb-4 font-display font-semibold text-foreground text-lg">
-					{form.id ? `Edit article - ${form.title}` : "Add article"}
-				</h2>
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<AdminField htmlFor="title" label="Title">
-						<AdminInput
-							id="title"
-							onChange={(e) =>
-								setForm((f) => ({
-									...f,
-									title: e.target.value,
-									slug: f.slugLocked ? f.slug : slugify(e.target.value),
-								}))
-							}
-							value={form.title}
-						/>
-					</AdminField>
-					<AdminField
-						hint="Lowercase words joined by hyphens"
-						htmlFor="slug"
-						label="Slug"
-					>
-						<AdminInput
-							id="slug"
-							onChange={(e) =>
-								setForm((f) => ({
-									...f,
-									slug: e.target.value,
-									slugLocked: true,
-								}))
-							}
-							value={form.slug}
-						/>
-					</AdminField>
-					<AdminField
-						className="sm:col-span-2"
-						htmlFor="summary"
-						label="Summary"
-					>
-						<AdminTextarea
-							id="summary"
-							onChange={(e) =>
-								setForm((f) => ({ ...f, summary: e.target.value }))
-							}
-							value={form.summary}
-						/>
-					</AdminField>
-					<AdminField htmlFor="topicTags" label="Topic tags">
-						<AdminTopicTagInput
-							id="topicTags"
-							onChange={(topicTags) => setForm((f) => ({ ...f, topicTags }))}
-							suggestions={tagSuggestions}
-							value={form.topicTags}
-						/>
-					</AdminField>
-					<div className="flex items-end">
-						<AdminCheckbox
-							checked={form.published}
-							label="Published"
-							onChange={(published) => setForm((f) => ({ ...f, published }))}
-						/>
-					</div>
-					<AdminField
-						className="sm:col-span-2"
-						hint="Images: paste a Markdown image link, e.g. ![alt](https://...)"
-						htmlFor="body"
-						label="Body (Markdown)"
-					>
-						<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-							<AdminTextarea
-								className="min-h-80 font-mono text-xs"
-								id="body"
-								onChange={(e) =>
-									setForm((f) => ({ ...f, body: e.target.value }))
-								}
-								value={form.body}
-							/>
-							<div>
-								<AdminLabel>Preview</AdminLabel>
-								<div className="min-h-80 rounded-(--r-md) border border-border bg-(--paper) p-4">
-									<div className={previewCls}>
-										<Markdown remarkPlugins={[remarkGfm]}>{form.body}</Markdown>
-									</div>
-								</div>
-							</div>
-						</div>
-					</AdminField>
-				</div>
-				<div className="mt-5 flex gap-2">
-					<AdminButton disabled={pending} onClick={submit} variant="primary">
-						{form.id ? "Save changes" : "Add"}
-					</AdminButton>
-					{form.id && (
-						<AdminButton onClick={() => setForm(emptyForm)}>Cancel</AdminButton>
-					)}
-					<AdminSaveStatus error={error} pending={pending} saved={saved} />
-				</div>
-			</AdminCard>
+			<div className="mb-4">
+				<AdminSaveStatus
+					error={error}
+					pending={deleteMutation.isPending}
+					saved={saved}
+				/>
+			</div>
 
 			{isLoading && <AdminLoading />}
 			{isError && !articles && (
@@ -282,43 +131,189 @@ export default function AdminArticlesPage() {
 					{articles.map((row) => (
 						<AdminListRow
 							actions={
-								<>
-									<AdminButton onClick={() => startEdit(row)} size="sm">
-										<Pencil className="size-3.5" />
-										Edit
-									</AdminButton>
-									<AdminButton
-										onClick={() => {
-											if (confirm(`Delete "${row.title}"?`)) {
-												setError(null);
-												deleteMutation.mutate({ id: row.id });
-											}
-										}}
-										size="sm"
-										variant="danger"
-									>
-										<Trash2 className="size-3.5" />
-										Delete
-									</AdminButton>
-								</>
+								<AdminRowActions
+									name={row.title}
+									onDelete={() => {
+										setError(null);
+										deleteMutation.mutate({ id: row.id });
+									}}
+									onEdit={() => open(row)}
+								/>
 							}
 							key={row.id}
 						>
 							<div className="flex items-center gap-2">
-								<span className="font-display font-semibold text-foreground text-sm">
+								<span className="font-semibold text-ink text-sm">
 									{row.title}
 								</span>
 								<AdminBadge tone={row.published ? "accent" : "muted"}>
 									{row.published ? "Published" : "Draft"}
 								</AdminBadge>
 							</div>
-							<div className="font-mono text-(--ink-3) text-xs">
-								/writing/{row.slug}
-							</div>
+							<div className="text-ink-muted text-sm">/writing/{row.slug}</div>
 						</AdminListRow>
 					))}
 				</AdminList>
 			)}
 		</div>
+	);
+}
+
+function ArticleEditor({
+	row,
+	onClose,
+	onSaved,
+}: {
+	row?: ArticleRow;
+	onClose: () => void;
+	onSaved: (message: string) => void;
+}) {
+	const utils = api.useUtils();
+	const { data: tagSuggestions = [] } = api.mention.topicTags.useQuery();
+	const initial: FormState = row ? { ...row, slugLocked: true } : emptyForm;
+	const [form, setForm] = useState<FormState>(initial);
+	const [error, setError] = useState<string | null>(null);
+
+	const invalidate = () =>
+		Promise.all([
+			utils.article.all.invalidate(),
+			utils.mention.topicTags.invalidate(),
+		]);
+
+	const createMutation = api.article.create.useMutation({
+		onSuccess: async () => {
+			await invalidate();
+			onSaved("Added");
+			onClose();
+		},
+		onError: (e) => setError(e.message),
+	});
+	const updateMutation = api.article.update.useMutation({
+		onSuccess: async () => {
+			await invalidate();
+			onSaved("Saved");
+			onClose();
+		},
+		onError: (e) => setError(e.message),
+	});
+
+	const pending = createMutation.isPending || updateMutation.isPending;
+
+	function submit() {
+		setError(null);
+		const parsed = articleInput.safeParse({
+			slug: form.slug.trim(),
+			title: form.title.trim(),
+			summary: form.summary.trim(),
+			body: form.body,
+			topicTags: form.topicTags,
+			published: form.published,
+		});
+		if (!parsed.success) {
+			setError(
+				parsed.error.issues
+					.map((i) => issueText[String(i.path[0])] ?? i.message)
+					.join(" "),
+			);
+			return;
+		}
+		if (row) {
+			updateMutation.mutate({ id: row.id, ...parsed.data });
+		} else {
+			createMutation.mutate(parsed.data);
+		}
+	}
+
+	return (
+		<AdminEditor
+			dirty={JSON.stringify(form) !== JSON.stringify(initial)}
+			error={error}
+			onClose={onClose}
+			onSave={submit}
+			pending={pending}
+			saveLabel={row ? "Save changes" : "Add article"}
+			title={row ? `Edit article - ${form.title}` : "Add article"}
+		>
+			<AdminGroup title="Details">
+				<AdminField htmlFor="title" label="Title">
+					<AdminInput
+						id="title"
+						onChange={(e) =>
+							setForm((f) => ({
+								...f,
+								title: e.target.value,
+								slug: f.slugLocked ? f.slug : slugify(e.target.value),
+							}))
+						}
+						value={form.title}
+					/>
+				</AdminField>
+				<AdminField
+					hint="The article's address: /writing/<id>. Lowercase words joined by hyphens."
+					htmlFor="slug"
+					label="Link ID"
+				>
+					<AdminInput
+						id="slug"
+						onChange={(e) =>
+							setForm((f) => ({
+								...f,
+								slug: e.target.value,
+								slugLocked: true,
+							}))
+						}
+						value={form.slug}
+					/>
+				</AdminField>
+				<AdminField className="sm:col-span-2" htmlFor="summary" label="Summary">
+					<AdminTextarea
+						id="summary"
+						onChange={(e) =>
+							setForm((f) => ({ ...f, summary: e.target.value }))
+						}
+						value={form.summary}
+					/>
+				</AdminField>
+				<AdminField htmlFor="topicTags" label="Topic tags">
+					<AdminTopicTagInput
+						id="topicTags"
+						onChange={(topicTags) => setForm((f) => ({ ...f, topicTags }))}
+						suggestions={tagSuggestions}
+						value={form.topicTags}
+					/>
+				</AdminField>
+				<div className="flex items-end">
+					<AdminCheckbox
+						checked={form.published}
+						label="Published"
+						onChange={(published) => setForm((f) => ({ ...f, published }))}
+					/>
+				</div>
+			</AdminGroup>
+
+			<AdminGroup title="Body">
+				<AdminField
+					className="sm:col-span-2"
+					hint="Images: paste a Markdown image link, e.g. ![alt](https://...)"
+					htmlFor="body"
+					label="Body (Markdown)"
+				>
+					<AdminTextarea
+						className="min-h-80 font-mono text-xs"
+						id="body"
+						onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
+						value={form.body}
+					/>
+				</AdminField>
+				<div className="sm:col-span-2">
+					<AdminLabel>Preview</AdminLabel>
+					<div className="min-h-80 rounded-2xl border border-border bg-ground p-4">
+						<div className={previewCls}>
+							<Markdown remarkPlugins={[remarkGfm]}>{form.body}</Markdown>
+						</div>
+					</div>
+				</div>
+			</AdminGroup>
+		</AdminEditor>
 	);
 }

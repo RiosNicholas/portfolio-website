@@ -2,16 +2,14 @@
 
 import { useState } from "react";
 import {
-	AdminButton,
-	AdminCard,
 	AdminField,
 	AdminInput,
 	AdminLoading,
 	AdminPageHeader,
-	AdminSaveStatus,
 	AdminTextarea,
 	useFlash,
 } from "~/components/admin/admin-ui";
+import { AdminEditor, AdminGroup } from "~/components/admin/editor";
 import { type ProfileInput, profileInput } from "~/server/api/schemas/profile";
 import { api } from "~/trpc/react";
 
@@ -22,27 +20,47 @@ type ProfileField = {
 	multiline?: boolean;
 };
 
-const fields: ProfileField[] = [
-	{ key: "intro", label: "Intro" },
+const groups: { title: string; fields: ProfileField[] }[] = [
 	{
-		key: "summary",
-		label: "Summary",
-		multiline: true,
-		hint: "Markdown. Separate paragraphs with a blank line.",
+		title: "About you",
+		fields: [
+			{ key: "intro", label: "Intro" },
+			{
+				key: "summary",
+				label: "Summary",
+				multiline: true,
+				hint: "Markdown. Separate paragraphs with a blank line.",
+			},
+			{
+				key: "status",
+				label: "Status",
+				multiline: true,
+				hint: "Wrap words in **double asterisks** to emphasize them. No other formatting.",
+			},
+		],
 	},
 	{
-		key: "status",
-		label: "Status",
-		multiline: true,
-		hint: "Wrap words in **double asterisks** to emphasize them. No other formatting.",
+		title: "Current job",
+		fields: [
+			{ key: "employer", label: "Employer" },
+			{ key: "team", label: "Team" },
+		],
 	},
-	{ key: "city", label: "City" },
-	{ key: "region", label: "Region" },
-	{ key: "employer", label: "Employer" },
-	{ key: "team", label: "Team" },
-	{ key: "projectsLede", label: "Projects lede" },
-	{ key: "writingLede", label: "Writing lede" },
-	{ key: "contactLede", label: "Contact lede" },
+	{
+		title: "Location",
+		fields: [
+			{ key: "city", label: "City" },
+			{ key: "region", label: "State or region" },
+		],
+	},
+	{
+		title: "Page intros",
+		fields: [
+			{ key: "projectsLede", label: "Projects page intro" },
+			{ key: "writingLede", label: "Writing page intro" },
+			{ key: "contactLede", label: "Contact section intro" },
+		],
+	},
 ];
 
 export default function AdminProfilePage() {
@@ -56,11 +74,7 @@ export default function AdminProfilePage() {
 			/>
 
 			{isLoading && <AdminLoading />}
-			{isError && (
-				<p className="font-mono text-(--destructive) text-xs">
-					{error.message}
-				</p>
-			)}
+			{isError && <p className="text-destructive text-sm">{error.message}</p>}
 			{data && <ProfileForm initial={data} />}
 		</div>
 	);
@@ -69,11 +83,13 @@ export default function AdminProfilePage() {
 function ProfileForm({ initial }: { initial: ProfileInput }) {
 	const utils = api.useUtils();
 	const [form, setForm] = useState(initial);
+	const [saved, setSaved] = useState(initial);
 	const [error, setError] = useState<string | null>(null);
-	const [saved, flash] = useFlash();
+	const [message, flash] = useFlash();
 
 	const update = api.profile.update.useMutation({
-		onSuccess: () => {
+		onSuccess: (_data, variables) => {
+			setSaved(variables);
 			utils.profile.get.invalidate();
 			flash("Saved");
 		},
@@ -82,7 +98,7 @@ function ProfileForm({ initial }: { initial: ProfileInput }) {
 
 	function submit() {
 		setError(null);
-		if (fields.some((f) => !form[f.key].trim())) {
+		if (groups.some((g) => g.fields.some((f) => !form[f.key].trim()))) {
 			setError("Every field is required.");
 			return;
 		}
@@ -90,52 +106,48 @@ function ProfileForm({ initial }: { initial: ProfileInput }) {
 	}
 
 	return (
-		<AdminCard>
-			<div className="flex flex-col gap-4">
-				{fields.map((f) => {
-					const onChange = (
-						e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-					) => setForm((s) => ({ ...s, [f.key]: e.target.value }));
-					return (
-						<AdminField
-							hint={f.hint}
-							htmlFor={f.key}
-							key={f.key}
-							label={f.label}
-						>
-							{f.multiline ? (
-								<AdminTextarea
-									id={f.key}
-									maxLength={profileInput.shape[f.key].maxLength ?? undefined}
-									onChange={onChange}
-									value={form[f.key]}
-								/>
-							) : (
-								<AdminInput
-									id={f.key}
-									maxLength={profileInput.shape[f.key].maxLength ?? undefined}
-									onChange={onChange}
-									value={form[f.key]}
-								/>
-							)}
-						</AdminField>
-					);
-				})}
-			</div>
-			<div className="mt-5 flex gap-2">
-				<AdminButton
-					disabled={update.isPending}
-					onClick={submit}
-					variant="primary"
-				>
-					Save changes
-				</AdminButton>
-				<AdminSaveStatus
-					error={error}
-					pending={update.isPending}
-					saved={saved}
-				/>
-			</div>
-		</AdminCard>
+		<AdminEditor
+			dirty={JSON.stringify(form) !== JSON.stringify(saved)}
+			error={error}
+			onSave={submit}
+			pending={update.isPending}
+			saved={message}
+		>
+			{groups.map((g) => (
+				<AdminGroup key={g.title} title={g.title}>
+					{g.fields.map((f) => {
+						const onChange = (
+							e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+						) => setForm((s) => ({ ...s, [f.key]: e.target.value }));
+						const maxLength = profileInput.shape[f.key].maxLength ?? undefined;
+						return (
+							<AdminField
+								className={f.multiline ? "sm:col-span-2" : undefined}
+								hint={f.hint}
+								htmlFor={f.key}
+								key={f.key}
+								label={f.label}
+							>
+								{f.multiline ? (
+									<AdminTextarea
+										id={f.key}
+										maxLength={maxLength}
+										onChange={onChange}
+										value={form[f.key]}
+									/>
+								) : (
+									<AdminInput
+										id={f.key}
+										maxLength={maxLength}
+										onChange={onChange}
+										value={form[f.key]}
+									/>
+								)}
+							</AdminField>
+						);
+					})}
+				</AdminGroup>
+			))}
+		</AdminEditor>
 	);
 }

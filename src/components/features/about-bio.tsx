@@ -1,4 +1,5 @@
 import Markdown from "react-markdown";
+import { CvRows } from "~/components/features/cv-rows";
 import { textLinkClass } from "~/components/ui/button-link";
 import { Reveal } from "~/components/ui/reveal";
 import { formatDateRange } from "~/lib/dates";
@@ -7,48 +8,14 @@ import { getCvEntries } from "~/server/data/cv-entries";
 import { getProfile } from "~/server/data/profile";
 import type { CvEntry } from "../../../generated/prisma";
 
-function CvRows({ entries }: { entries: CvEntry[] }) {
-	return (
-		<ul className="m-0 list-none p-0">
-			{entries.map((entry) => {
-				// `where` is stored as "Organization · Location".
-				const [organization, ...rest] = entry.where.split(" · ");
-				return (
-					// Each row sizes to its own column, so dates and location only
-					// move to the right when there is room for them.
-					<li className="@container border-border border-t py-4" key={entry.id}>
-						<div className="flex @lg:flex-row flex-col @lg:justify-between @lg:gap-6 gap-1">
-							<div className="min-w-0">
-								<span className="block font-bold">{entry.title}</span>
-								<span className="block font-semibold text-ink-muted">
-									{organization}
-								</span>
-							</div>
-							<div className="shrink-0 @lg:text-right text-ink-muted">
-								<span className="block tabular-nums">
-									{formatDateRange(entry)}
-								</span>
-								{rest.length > 0 && (
-									<span className="block">{rest.join(" · ")}</span>
-								)}
-							</div>
-						</div>
-					</li>
-				);
-			})}
-		</ul>
-	);
-}
-
 // Certificates shown per issuer before the rest sit behind "Show all".
 const CERT_PREVIEW = 3;
 
 function Certifications({ entries }: { entries: CvEntry[] }) {
 	// Entries arrive newest first, so issuers keep the order of their newest certificate.
 	const issuers = new Map<string, CvEntry[]>();
-	// Group on the whole `where` so an issuer's location is still shown.
 	for (const entry of entries) {
-		const issuer = entry.where.trim();
+		const issuer = entry.organization?.trim() ?? "";
 		issuers.set(issuer, [...(issuers.get(issuer) ?? []), entry]);
 	}
 	const cert = (entry: CvEntry) => (
@@ -66,7 +33,9 @@ function Certifications({ entries }: { entries: CvEntry[] }) {
 		<>
 			{[...issuers].map(([issuer, certs]) => (
 				<div className="border-border border-t py-4" key={issuer}>
-					<h3 className="m-0 font-semibold text-ink-muted">{issuer}</h3>
+					{issuer && (
+						<h3 className="m-0 font-semibold text-ink-muted">{issuer}</h3>
+					)}
 					<ul className="m-0 mt-2 flex list-none flex-col gap-2 p-0">
 						{certs.slice(0, CERT_PREVIEW).map(cert)}
 					</ul>

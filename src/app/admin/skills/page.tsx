@@ -1,10 +1,8 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import {
 	AdminButton,
-	AdminCard,
 	AdminEmptyState,
 	AdminErrorState,
 	AdminField,
@@ -13,25 +11,31 @@ import {
 	AdminListRow,
 	AdminLoading,
 	AdminPageHeader,
+	AdminRowActions,
 	AdminSaveStatus,
 	AdminSectionLabel,
 	AdminSelect,
 	useFlash,
 } from "~/components/admin/admin-ui";
+import { AdminEditor, AdminGroup } from "~/components/admin/editor";
 import { SortableList, SortableRow } from "~/components/admin/sortable-list";
-import { useAnimationsEnabled } from "~/lib/use-animations-enabled";
 import { api } from "~/trpc/react";
 
 type SkillKind = "SKILL" | "TOOL";
 
+type SkillRow = {
+	id: string;
+	kind: SkillKind;
+	label: string;
+	sortOrder: number;
+};
+
 type FormState = {
-	id: string | null;
 	kind: SkillKind;
 	label: string;
 };
 
 const emptyForm: FormState = {
-	id: null,
 	kind: "SKILL",
 	label: "",
 };
@@ -44,82 +48,26 @@ export default function AdminSkillsPage() {
 		isError,
 		error: queryError,
 	} = api.skill.all.useQuery();
-	const [form, setForm] = useState<FormState>(emptyForm);
+	const [editing, setEditing] = useState<SkillRow | "new" | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [saved, flash] = useFlash();
-	const formRef = useRef<HTMLDivElement>(null);
-	const animationsEnabled = useAnimationsEnabled();
 
-	const invalidate = () => utils.skill.all.invalidate();
+	const close = useCallback(() => setEditing(null), []);
 
-	function startEdit(row: SkillRow) {
-		setForm({
-			id: row.id,
-			kind: row.kind,
-			label: row.label,
-		});
-		formRef.current?.scrollIntoView({
-			behavior: animationsEnabled ? "smooth" : "auto",
-			block: "start",
-		});
-	}
-
-	const createMutation = api.skill.create.useMutation({
-		onSuccess: async () => {
-			await invalidate();
-			setForm(emptyForm);
-			flash("Added");
-		},
-		onError: (e) => setError(e.message),
-	});
-	const updateMutation = api.skill.update.useMutation({
-		onSuccess: async () => {
-			await invalidate();
-			setForm(emptyForm);
-			flash("Saved");
-		},
-		onError: (e) => setError(e.message),
-	});
 	const reorderMutation = api.skill.reorder.useMutation({
+		onMutate: () => setError(null),
 		onSuccess: () => flash("Order saved"),
-		onSettled: invalidate,
+		onSettled: () => utils.skill.all.invalidate(),
 		onError: (e) => setError(e.message),
 	});
 	const deleteMutation = api.skill.delete.useMutation({
-		onSuccess: (_data, variables) => {
-			if (variables.id === form.id) setForm(emptyForm);
-			invalidate();
+		onMutate: () => setError(null),
+		onSuccess: () => {
+			utils.skill.all.invalidate();
 			flash("Deleted");
 		},
 		onError: (e) => setError(e.message),
 	});
-
-	const pending =
-		createMutation.isPending ||
-		updateMutation.isPending ||
-		deleteMutation.isPending;
-
-	function submit() {
-		setError(null);
-		const payload = {
-			kind: form.kind,
-			label: form.label.trim(),
-		};
-		if (!payload.label) {
-			setError("Label is required.");
-			return;
-		}
-		if (form.id) {
-			updateMutation.mutate({ id: form.id, ...payload });
-		} else {
-			// New rows go to the end of their list.
-			const last = skills?.filter((s) => s.kind === form.kind).at(-1);
-			createMutation.mutate({
-				...payload,
-				sortOrder: (last?.sortOrder ?? -1) + 1,
-			});
-		}
-	}
 
 	// Only the dragged kind's ids are renumbered; the other kind keeps its order.
 	function reorder(ids: string[]) {
@@ -133,54 +81,42 @@ export default function AdminSkillsPage() {
 		reorderMutation.mutate({ ids });
 	}
 
+	if (editing) {
+		return (
+			<SkillEditor
+				key={editing === "new" ? "new" : editing.id}
+				onClose={close}
+				onSaved={(message) => {
+					close();
+					flash(message);
+				}}
+				row={editing === "new" ? undefined : editing}
+			/>
+		);
+	}
+
 	const skillRows = skills?.filter((s) => s.kind === "SKILL") ?? [];
 	const toolRows = skills?.filter((s) => s.kind === "TOOL") ?? [];
 
 	return (
 		<div>
 			<AdminPageHeader
+				action={
+					<AdminButton onClick={() => setEditing("new")} variant="primary">
+						New skill or tool
+					</AdminButton>
+				}
 				description="Your skills and favorite tools on the home page. Drag to change their order."
 				title="Skills & tools"
 			/>
 
-			<AdminCard className="mb-8" ref={formRef}>
-				<h2 className="m-0 mb-4 font-display font-semibold text-foreground text-lg">
-					{form.id ? `Edit skill/tool - ${form.label}` : "Add skill/tool"}
-				</h2>
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<AdminField htmlFor="kind" label="Kind">
-						<AdminSelect
-							id="kind"
-							onChange={(e) =>
-								setForm((f) => ({ ...f, kind: e.target.value as SkillKind }))
-							}
-							value={form.kind}
-						>
-							<option value="SKILL">Skill</option>
-							<option value="TOOL">Tool</option>
-						</AdminSelect>
-					</AdminField>
-					<AdminField htmlFor="label" label="Label">
-						<AdminInput
-							id="label"
-							onChange={(e) =>
-								setForm((f) => ({ ...f, label: e.target.value }))
-							}
-							placeholder="React · Next.js"
-							value={form.label}
-						/>
-					</AdminField>
-				</div>
-				<div className="mt-5 flex gap-2">
-					<AdminButton disabled={pending} onClick={submit} variant="primary">
-						{form.id ? "Save changes" : "Add"}
-					</AdminButton>
-					{form.id && (
-						<AdminButton onClick={() => setForm(emptyForm)}>Cancel</AdminButton>
-					)}
-					<AdminSaveStatus error={error} pending={pending} saved={saved} />
-				</div>
-			</AdminCard>
+			<div className="mb-4">
+				<AdminSaveStatus
+					error={error}
+					pending={deleteMutation.isPending}
+					saved={saved}
+				/>
+			</div>
 
 			{isLoading && <AdminLoading />}
 
@@ -199,14 +135,14 @@ export default function AdminSkillsPage() {
 					<SkillGroup
 						label="Skills"
 						onDelete={(id) => deleteMutation.mutate({ id })}
-						onEdit={startEdit}
+						onEdit={setEditing}
 						onReorder={reorder}
 						rows={skillRows}
 					/>
 					<SkillGroup
 						label="Tools"
 						onDelete={(id) => deleteMutation.mutate({ id })}
-						onEdit={startEdit}
+						onEdit={setEditing}
 						onReorder={reorder}
 						rows={toolRows}
 					/>
@@ -216,12 +152,95 @@ export default function AdminSkillsPage() {
 	);
 }
 
-type SkillRow = {
-	id: string;
-	kind: SkillKind;
-	label: string;
-	sortOrder: number;
-};
+function SkillEditor({
+	row,
+	onClose,
+	onSaved,
+}: {
+	row?: SkillRow;
+	onClose: () => void;
+	onSaved: (message: string) => void;
+}) {
+	const utils = api.useUtils();
+	const [initial] = useState<FormState>(
+		row ? { kind: row.kind, label: row.label } : emptyForm,
+	);
+	const [form, setForm] = useState(initial);
+	const [error, setError] = useState<string | null>(null);
+
+	const done = async (message: string) => {
+		await utils.skill.all.invalidate();
+		onSaved(message);
+	};
+	const create = api.skill.create.useMutation({
+		onSuccess: () => done("Added"),
+		onError: (e) => setError(e.message),
+	});
+	const update = api.skill.update.useMutation({
+		onSuccess: () => done("Saved"),
+		onError: (e) => setError(e.message),
+	});
+
+	function submit() {
+		setError(null);
+		const payload = {
+			kind: form.kind,
+			label: form.label.trim(),
+		};
+		if (!payload.label) {
+			setError("Add a name.");
+			return;
+		}
+		if (row) {
+			update.mutate({ id: row.id, ...payload });
+		} else {
+			// New rows go to the end of their list.
+			const last = utils.skill.all
+				.getData()
+				?.filter((s) => s.kind === form.kind)
+				.at(-1);
+			create.mutate({
+				...payload,
+				sortOrder: (last?.sortOrder ?? -1) + 1,
+			});
+		}
+	}
+
+	return (
+		<AdminEditor
+			dirty={JSON.stringify(form) !== JSON.stringify(initial)}
+			error={error}
+			onClose={onClose}
+			onSave={submit}
+			pending={create.isPending || update.isPending}
+			saveLabel={row ? undefined : "Add skill or tool"}
+			title={row ? "Edit skill or tool" : "New skill or tool"}
+		>
+			<AdminGroup title="Details">
+				<AdminField htmlFor="kind" label="Type">
+					<AdminSelect
+						id="kind"
+						onChange={(e) =>
+							setForm((f) => ({ ...f, kind: e.target.value as SkillKind }))
+						}
+						value={form.kind}
+					>
+						<option value="SKILL">Skill</option>
+						<option value="TOOL">Tool</option>
+					</AdminSelect>
+				</AdminField>
+				<AdminField htmlFor="label" label="Name">
+					<AdminInput
+						id="label"
+						onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
+						placeholder="React · Next.js"
+						value={form.label}
+					/>
+				</AdminField>
+			</AdminGroup>
+		</AdminEditor>
+	);
+}
 
 function SkillGroup({
 	label,
@@ -247,25 +266,14 @@ function SkillGroup({
 						<SortableRow id={row.id} key={row.id}>
 							<AdminListRow
 								actions={
-									<>
-										<AdminButton onClick={() => onEdit(row)} size="sm">
-											<Pencil className="size-3.5" />
-											Edit
-										</AdminButton>
-										<AdminButton
-											onClick={() => {
-												if (confirm(`Delete "${row.label}"?`)) onDelete(row.id);
-											}}
-											size="sm"
-											variant="danger"
-										>
-											<Trash2 className="size-3.5" />
-											Delete
-										</AdminButton>
-									</>
+									<AdminRowActions
+										name={row.label}
+										onDelete={() => onDelete(row.id)}
+										onEdit={() => onEdit(row)}
+									/>
 								}
 							>
-								<span className="font-display font-semibold text-foreground text-sm">
+								<span className="font-semibold text-ink text-sm">
 									{row.label}
 								</span>
 							</AdminListRow>

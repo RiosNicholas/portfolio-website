@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { caseTitle } from "~/lib/case-study";
 import { formatDateRange } from "~/lib/dates";
 import type { CaseStudy as CaseStudyData } from "../../../generated/prisma";
 
@@ -36,7 +35,7 @@ export function CaseStudyIndex({ studies }: { studies: CaseStudyData[] }) {
 							className="block rounded-full bg-surface px-4 py-2 font-medium text-base text-ink no-underline transition-colors duration-200 hover:bg-surface-hover aria-[current=location]:bg-brand-soft aria-[current=location]:text-brand-strong lg:rounded-3xl lg:bg-transparent lg:px-5 lg:py-3"
 							href={`#${study.id}`}
 						>
-							{caseTitle(study)}
+							{study.title}
 							<span className="hidden font-normal text-ink-muted lg:block">
 								{formatDateRange(study) || study.year}
 							</span>

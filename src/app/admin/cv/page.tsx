@@ -1,10 +1,8 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import {
 	AdminButton,
-	AdminCard,
 	AdminEmptyState,
 	AdminErrorState,
 	AdminField,
@@ -13,35 +11,25 @@ import {
 	AdminListRow,
 	AdminLoading,
 	AdminPageHeader,
+	AdminRowActions,
 	AdminSaveStatus,
 	AdminSectionLabel,
 	AdminSelect,
 	useFlash,
 } from "~/components/admin/admin-ui";
 import { AdminDateRange } from "~/components/admin/date-range";
+import { AdminEditor, AdminGroup } from "~/components/admin/editor";
+import { CvRows } from "~/components/features/cv-rows";
 import {
-	type DateFields,
 	type DateForm,
 	formatDateRange,
 	fromDateForm,
 	toDateForm,
 } from "~/lib/dates";
-import { useAnimationsEnabled } from "~/lib/use-animations-enabled";
 import { api } from "~/trpc/react";
+import type { CvEntry } from "../../../../generated/prisma";
 
-type CvCategory =
-	| "EXPERIENCE"
-	| "EDUCATION"
-	| "ACTIVITY"
-	| "AWARD"
-	| "CERTIFICATION";
-
-type CvEntryRow = DateFields & {
-	id: string;
-	category: CvCategory;
-	title: string;
-	where: string;
-};
+type CvCategory = CvEntry["category"];
 
 const categories: { value: CvCategory; label: string }[] = [
 	{ value: "EXPERIENCE", label: "Experience" },
@@ -51,16 +39,41 @@ const categories: { value: CvCategory; label: string }[] = [
 	{ value: "CERTIFICATION", label: "Certifications" },
 ];
 
-type FormState = {
-	id: string | null;
+const fieldLabels: Record<
+	CvCategory,
+	{ title: string; organization: string; location?: string; note?: string }
+> = {
+	EXPERIENCE: {
+		title: "Job title",
+		organization: "Company",
+		location: "Location",
+	},
+	EDUCATION: {
+		title: "Degree",
+		organization: "School",
+		location: "Location",
+		note: "Honors (optional)",
+	},
+	ACTIVITY: {
+		title: "Role",
+		organization: "Organization",
+		location: "Location",
+		note: "Note (optional)",
+	},
+	AWARD: { title: "Award", organization: "Given by", location: "Location" },
+	CERTIFICATION: { title: "Certificate", organization: "Issuer" },
+};
+
+type CvForm = {
 	category: CvCategory;
 	dates: DateForm;
 	title: string;
-	where: string;
+	organization: string;
+	location: string;
+	note: string;
 };
 
-const emptyForm: FormState = {
-	id: null,
+const blankForm: CvForm = {
 	category: "EXPERIENCE",
 	dates: {
 		startYear: "",
@@ -70,8 +83,191 @@ const emptyForm: FormState = {
 		present: false,
 	},
 	title: "",
-	where: "",
+	organization: "",
+	location: "",
+	note: "",
 };
+
+function toForm(row: CvEntry | null): CvForm {
+	if (!row) return blankForm;
+	return {
+		category: row.category,
+		dates: toDateForm(row),
+		title: row.title,
+		organization: row.organization ?? "",
+		location: row.location ?? "",
+		note: row.note ?? "",
+	};
+}
+
+function CvEditor({
+	row,
+	onClose,
+	onSaved,
+}: {
+	row: CvEntry | null;
+	onClose: () => void;
+	onSaved: (message: string) => void;
+}) {
+	const utils = api.useUtils();
+	const initial = toForm(row);
+	const [form, setForm] = useState(initial);
+	const [error, setError] = useState<string | null>(null);
+	const labels = fieldLabels[form.category];
+	const isCertification = form.category === "CERTIFICATION";
+
+	const done = async (message: string) => {
+		await utils.cvEntry.all.invalidate();
+		onSaved(message);
+		onClose();
+	};
+	const createMutation = api.cvEntry.create.useMutation({
+		onSuccess: () => done("Added"),
+		onError: (e) => setError(e.message),
+	});
+	const updateMutation = api.cvEntry.update.useMutation({
+		onSuccess: () => done("Saved"),
+		onError: (e) => setError(e.message),
+	});
+	const pending = createMutation.isPending || updateMutation.isPending;
+
+	const { startYear, ...dates } = fromDateForm(form.dates);
+	const data = {
+		...dates,
+		startYear,
+		category: form.category,
+		title: form.title.trim(),
+		organization: form.organization.trim() || null,
+		location: isCertification ? null : form.location.trim() || null,
+		note: isCertification ? null : form.note.trim() || null,
+	};
+
+	function submit() {
+		setError(null);
+		if (!data.title || data.startYear === null) {
+			setError("Add a title and a start year.");
+			return;
+		}
+		if (isCertification && !data.organization) {
+			setError("Add an issuer for this certificate.");
+			return;
+		}
+		const input = { ...data, startYear: data.startYear };
+		if (row) {
+			updateMutation.mutate({ id: row.id, ...input });
+		} else {
+			createMutation.mutate(input);
+		}
+	}
+
+	// CvEntry still types the legacy `where` column, so the preview sets it.
+	const now = new Date();
+	const previewEntry: CvEntry = {
+		...data,
+		id: row?.id ?? "preview",
+		title: data.title || labels.title,
+		years: null,
+		where: "",
+		sortOrder: row?.sortOrder ?? 0,
+		createdAt: now,
+		updatedAt: now,
+	};
+
+	return (
+		<AdminEditor
+			dirty={JSON.stringify(form) !== JSON.stringify(initial)}
+			error={error}
+			onClose={onClose}
+			onSave={submit}
+			pending={pending}
+			preview={<CvRows entries={[previewEntry]} />}
+			saveLabel={row ? undefined : "Add entry"}
+			title={row ? "Edit entry" : "New entry"}
+		>
+			<AdminGroup title="Entry">
+				<AdminField htmlFor="category" label="Category">
+					<AdminSelect
+						id="category"
+						onChange={(e) =>
+							setForm((f) => ({
+								...f,
+								category: e.target.value as CvCategory,
+							}))
+						}
+						value={form.category}
+					>
+						{categories.map((c) => (
+							<option key={c.value} value={c.value}>
+								{c.label}
+							</option>
+						))}
+					</AdminSelect>
+				</AdminField>
+				<AdminField
+					className="sm:col-span-2"
+					htmlFor="title"
+					label={labels.title}
+				>
+					<AdminInput
+						id="title"
+						onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+						value={form.title}
+					/>
+				</AdminField>
+				<AdminField
+					hint={
+						isCertification ? "Certificates are grouped by issuer" : undefined
+					}
+					htmlFor="organization"
+					label={labels.organization}
+				>
+					<AdminInput
+						id="organization"
+						onChange={(e) =>
+							setForm((f) => ({ ...f, organization: e.target.value }))
+						}
+						value={form.organization}
+					/>
+				</AdminField>
+				{labels.location && (
+					<AdminField htmlFor="location" label={labels.location}>
+						<AdminInput
+							id="location"
+							onChange={(e) =>
+								setForm((f) => ({ ...f, location: e.target.value }))
+							}
+							value={form.location}
+						/>
+					</AdminField>
+				)}
+				{(labels.note || row?.note) && (
+					<AdminField
+						className="sm:col-span-2"
+						hint={
+							form.category === "ACTIVITY" ? "Such as a sponsor" : undefined
+						}
+						htmlFor="note"
+						label={labels.note ?? "Note"}
+					>
+						<AdminInput
+							id="note"
+							onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
+							value={form.note}
+						/>
+					</AdminField>
+				)}
+			</AdminGroup>
+			<AdminGroup title="Dates">
+				<div className="sm:col-span-2">
+					<AdminDateRange
+						onChange={(dates) => setForm((f) => ({ ...f, dates }))}
+						value={form.dates}
+					/>
+				</div>
+			</AdminGroup>
+		</AdminEditor>
+	);
+}
 
 export default function AdminCvPage() {
 	const utils = api.useUtils();
@@ -81,142 +277,47 @@ export default function AdminCvPage() {
 		isError,
 		error: queryError,
 	} = api.cvEntry.all.useQuery();
-	const [form, setForm] = useState<FormState>(emptyForm);
+	const [editing, setEditing] = useState<CvEntry | "new" | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [saved, flash] = useFlash();
-	const formRef = useRef<HTMLDivElement>(null);
-	const animationsEnabled = useAnimationsEnabled();
+	const close = useCallback(() => setEditing(null), []);
 
-	const invalidate = () => utils.cvEntry.all.invalidate();
-
-	function startEdit(row: CvEntryRow) {
-		setForm({
-			id: row.id,
-			category: row.category,
-			dates: toDateForm(row),
-			title: row.title,
-			where: row.where,
-		});
-		formRef.current?.scrollIntoView({
-			behavior: animationsEnabled ? "smooth" : "auto",
-			block: "start",
-		});
-	}
-
-	const createMutation = api.cvEntry.create.useMutation({
-		onSuccess: () => {
-			invalidate();
-			setForm(emptyForm);
-			flash("Added");
-		},
-		onError: (e) => setError(e.message),
-	});
-	const updateMutation = api.cvEntry.update.useMutation({
-		onSuccess: () => {
-			invalidate();
-			setForm(emptyForm);
-			flash("Saved");
-		},
-		onError: (e) => setError(e.message),
-	});
 	const deleteMutation = api.cvEntry.delete.useMutation({
-		onSuccess: (_data, variables) => {
-			if (variables.id === form.id) setForm(emptyForm);
-			invalidate();
+		onSuccess: () => {
+			utils.cvEntry.all.invalidate();
 			flash("Deleted");
 		},
 		onError: (e) => setError(e.message),
 	});
 
-	const pending =
-		createMutation.isPending ||
-		updateMutation.isPending ||
-		deleteMutation.isPending;
-
-	function submit() {
-		setError(null);
-		const { startYear, ...dates } = fromDateForm(form.dates);
-		const payload = {
-			...dates,
-			category: form.category,
-			title: form.title.trim(),
-			where: form.where.trim(),
-		};
-		if (!payload.title || !payload.where || startYear === null) {
-			setError("Title, where, and start year are required.");
-			return;
-		}
-		if (form.id) {
-			updateMutation.mutate({ id: form.id, ...payload, startYear });
-		} else {
-			createMutation.mutate({ ...payload, startYear });
-		}
+	if (editing) {
+		return (
+			<CvEditor
+				key={editing === "new" ? "new" : editing.id}
+				onClose={close}
+				onSaved={flash}
+				row={editing === "new" ? null : editing}
+			/>
+		);
 	}
 
 	return (
 		<div>
 			<AdminPageHeader
+				action={
+					<AdminButton onClick={() => setEditing("new")} variant="primary">
+						New entry
+					</AdminButton>
+				}
 				description="Your experience, education, activities, awards and certifications on the About page."
-				title="CV entries"
+				title="CV"
 			/>
 
-			<AdminCard className="mb-8" ref={formRef}>
-				<h2 className="m-0 mb-4 font-display font-semibold text-foreground text-lg">
-					{form.id ? `Edit entry - ${form.title}` : "Add entry"}
-				</h2>
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<AdminField htmlFor="category" label="Category">
-						<AdminSelect
-							id="category"
-							onChange={(e) =>
-								setForm((f) => ({
-									...f,
-									category: e.target.value as CvCategory,
-								}))
-							}
-							value={form.category}
-						>
-							{categories.map((c) => (
-								<option key={c.value} value={c.value}>
-									{c.label}
-								</option>
-							))}
-						</AdminSelect>
-					</AdminField>
-					<AdminDateRange
-						onChange={(dates) => setForm((f) => ({ ...f, dates }))}
-						value={form.dates}
-					/>
-					<AdminField htmlFor="title" label="Title">
-						<AdminInput
-							id="title"
-							onChange={(e) =>
-								setForm((f) => ({ ...f, title: e.target.value }))
-							}
-							value={form.title}
-						/>
-					</AdminField>
-					<AdminField htmlFor="where" label="Where">
-						<AdminInput
-							id="where"
-							onChange={(e) =>
-								setForm((f) => ({ ...f, where: e.target.value }))
-							}
-							placeholder="Employer · City, ST"
-							value={form.where}
-						/>
-					</AdminField>
-				</div>
-				<div className="mt-5 flex gap-2">
-					<AdminButton disabled={pending} onClick={submit} variant="primary">
-						{form.id ? "Save changes" : "Add"}
-					</AdminButton>
-					{form.id && (
-						<AdminButton onClick={() => setForm(emptyForm)}>Cancel</AdminButton>
-					)}
-					<AdminSaveStatus error={error} pending={pending} saved={saved} />
-				</div>
-			</AdminCard>
+			<AdminSaveStatus
+				error={error}
+				pending={deleteMutation.isPending}
+				saved={saved}
+			/>
 
 			{isLoading && <AdminLoading />}
 			{isError && !entries && (
@@ -242,33 +343,29 @@ export default function AdminCvPage() {
 									{rows.map((row) => (
 										<AdminListRow
 											actions={
-												<>
-													<AdminButton onClick={() => startEdit(row)} size="sm">
-														<Pencil className="size-3.5" />
-														Edit
-													</AdminButton>
-													<AdminButton
-														onClick={() => {
-															if (confirm(`Delete "${row.title}"?`)) {
-																setError(null);
-																deleteMutation.mutate({ id: row.id });
-															}
-														}}
-														size="sm"
-														variant="danger"
-													>
-														<Trash2 className="size-3.5" />
-														Delete
-													</AdminButton>
-												</>
+												<AdminRowActions
+													name={row.title}
+													onDelete={() => {
+														setError(null);
+														deleteMutation.mutate({ id: row.id });
+													}}
+													onEdit={() => setEditing(row)}
+												/>
 											}
 											key={row.id}
 										>
-											<div className="font-display font-semibold text-foreground text-sm">
+											<div className="font-semibold text-ink text-sm">
 												{row.title}
 											</div>
-											<div className="font-mono text-(--ink-3) text-xs">
-												{formatDateRange(row)} · {row.where}
+											<div className="text-ink-muted text-xs">
+												{[
+													row.organization,
+													row.location,
+													row.note,
+													formatDateRange(row),
+												]
+													.filter(Boolean)
+													.join(" · ")}
 											</div>
 										</AdminListRow>
 									))}

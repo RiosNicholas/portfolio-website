@@ -33,13 +33,13 @@ export function AdminTopicTagInput({
 				<ul className="m-0 mb-2 flex list-none flex-wrap gap-1.5 p-0">
 					{value.map((tag) => (
 						<li
-							className="inline-flex items-center gap-1 rounded-full bg-(--frosted-2) py-0.5 pr-1 pl-2.5 font-mono text-(--ink-2) text-xs"
+							className="inline-flex items-center gap-1 rounded-full bg-surface-hover py-1 pr-1 pl-3 font-medium text-ink text-sm"
 							key={tag}
 						>
 							{tag}
 							<button
 								aria-label={`Remove ${tag}`}
-								className="rounded-full p-1 hover:text-(--destructive)"
+								className="rounded-full p-1 hover:text-destructive"
 								onClick={() => onChange(value.filter((t) => t !== tag))}
 								type="button"
 							>
