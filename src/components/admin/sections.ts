@@ -5,7 +5,7 @@ export const adminSections = [
 		description: "Your intro, summary, job, location and page intros.",
 	},
 	{
-		href: "/admin/case-studies",
+		href: "/admin/projects",
 		title: "Projects",
 		description: "The projects on the Projects page.",
 	},

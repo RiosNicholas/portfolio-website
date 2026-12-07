@@ -78,7 +78,7 @@ Each admin section edits one kind of content, read through `src/server/data/`.
 | Admin section | Shows up on |
 | --- | --- |
 | `/admin/profile` | Intro, summary, status, location, and the intro line on each page |
-| `/admin/case-studies` | Projects page |
+| `/admin/projects` | Projects page |
 | `/admin/endorsements` | Recommendations on the home page |
 | `/admin/cv` | Experience, education, activities, awards, and certifications on About |
 | `/admin/skills` | Skills and favorite tools on the home page |
