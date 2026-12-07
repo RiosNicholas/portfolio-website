@@ -3,7 +3,7 @@ import { z } from "zod";
 import { dateFieldsSchema } from "~/server/api/schemas/dates";
 
 /** Shared between `case-study.ts` (server mutation input) and the
- * `/admin/case-studies` form (client-side validation) so the two can't
+ * `/admin/projects` form (client-side validation) so the two can't
  * drift. Only depends on `zod` - safe to import from a Client Component. */
 export const caseStudyInput = z.object({
 	id: z.string().min(1),
