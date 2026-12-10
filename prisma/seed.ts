@@ -109,7 +109,6 @@ const cases: SeedCaseStudy[] = [
 		role: "Full-stack",
 		context: "Solo",
 		url: "https://grooveexchange.netlify.app",
-		previewImageUrl: "/projects/groove-exchange.png",
 		description:
 			"Full-stack music forum built in the spirit of Reddit and RateYourMusic - a collaborative space for talking about records without a username attached. Anonymous threads, posts, and critique on whatever's in rotation. Built and deployed end to end as a CodePath capstone.",
 		tags: [
