@@ -1,12 +1,10 @@
 import { ArrowUpRight } from "lucide-react";
-import { MediaFigure } from "~/components/ui/media-figure";
+import Image from "next/image";
 import { Reveal } from "~/components/ui/reveal";
 import { formatDateRange } from "~/lib/dates";
-import { projectMedia } from "~/lib/media";
 import type { CaseStudy as CaseStudyData } from "../../../generated/prisma";
 
 export function CaseStudy({ study }: { study: CaseStudyData }) {
-	const media = projectMedia[study.id];
 	const dates = formatDateRange(study);
 
 	return (
@@ -16,12 +14,17 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
 			id={study.id}
 		>
 			<Reveal className="rounded-3xl bg-surface p-card">
-				{media && (
-					<MediaFigure
-						className="mb-card"
-						media={media}
-						sizes="(min-width: 1024px) 75vw, 100vw"
-					/>
+				{study.previewImageUrl && (
+					<div className="relative -mx-card -mt-card mb-card aspect-video overflow-hidden rounded-t-3xl bg-surface-raised">
+						<Image
+							alt={study.previewImageAlt || `Screenshot of ${study.title}`}
+							className="object-cover"
+							fill
+							sizes="(min-width: 1024px) 75vw, 100vw"
+							src={study.previewImageUrl}
+							unoptimized={!study.previewImageUrl.startsWith("/")}
+						/>
+					</div>
 				)}
 				<div className="flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between md:gap-8">
 					<h2

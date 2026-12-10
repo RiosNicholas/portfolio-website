@@ -24,6 +24,16 @@ describe("caseStudyInput", () => {
 		expect(parses("example.com")).toBe(false);
 	});
 
+	it("takes a Preview image as an https link or a path in public", () => {
+		const parses = (previewImageUrl: string) =>
+			caseStudyInput.safeParse({ ...base, previewImageUrl }).success;
+		expect(parses("https://cdn.example.com/shot.png")).toBe(true);
+		expect(parses("/projects/accountabuddy.png")).toBe(true);
+		expect(parses("//evil.example.com/shot.png")).toBe(false);
+		expect(parses("javascript:alert(1)")).toBe(false);
+		expect(parses("http://example.com/shot.png")).toBe(false);
+	});
+
 	it("keeps the start year inside 1900 to 2100", () => {
 		expect(caseStudyInput.safeParse({ ...base, startYear: 1900 }).success).toBe(
 			true,

@@ -32,25 +32,27 @@ enum SkillKind {
 }
 
 model CaseStudy {
-  id             String   @id // reuse existing slugs verbatim ("risk-agents", "evangeliu", ...) -
+  id              String   @id // reuse existing slugs verbatim ("risk-agents", "evangeliu", ...) -
   // load-bearing as /work#<id> anchors in case-study.tsx / work-teaser.tsx
-  startYear      Int?
-  startMonth     Int?
-  endYear        Int?
-  endMonth       Int?
-  present        Boolean  @default(false)
-  title          String
-  role           String
-  organization   String?
-  context        String?
-  highlightValue String?
-  highlightLabel String?
-  description    String
-  url            String?
-  tags           String[]
-  sortOrder      Int      @default(0)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  startYear       Int?
+  startMonth      Int?
+  endYear         Int?
+  endMonth        Int?
+  present         Boolean  @default(false)
+  title           String
+  role            String
+  organization    String?
+  context         String?
+  highlightValue  String?
+  highlightLabel  String?
+  description     String
+  url             String?
+  previewImageUrl String?
+  previewImageAlt String?
+  tags            String[]
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 model Endorsement {

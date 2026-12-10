@@ -58,6 +58,8 @@ type SeedCaseStudy = {
 	organization?: string;
 	context?: string;
 	description: string;
+	url?: string;
+	previewImageUrl?: string;
 	tags: string[];
 	highlightValue?: string;
 	highlightLabel?: string;
@@ -70,6 +72,8 @@ const cases: SeedCaseStudy[] = [
 		title: "Accountabuddy",
 		role: "Solo",
 		context: "Capstone",
+		url: "https://accountabuddy-peach.vercel.app",
+		previewImageUrl: "/projects/accountabuddy.png",
 		description:
 			"Accountability app pairing you with exactly one other person - not a feed, not a streak machine. You set a thing, they set a thing, the app handles nudges. Designed, built, shipped in 8 weeks.",
 		tags: [
@@ -104,6 +108,8 @@ const cases: SeedCaseStudy[] = [
 		title: "Groove Exchange",
 		role: "Full-stack",
 		context: "Solo",
+		url: "https://grooveexchange.netlify.app",
+		previewImageUrl: "/projects/groove-exchange.png",
 		description:
 			"Full-stack music forum built in the spirit of Reddit and RateYourMusic - a collaborative space for talking about records without a username attached. Anonymous threads, posts, and critique on whatever's in rotation. Built and deployed end to end as a CodePath capstone.",
 		tags: [

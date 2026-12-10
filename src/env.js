@@ -26,6 +26,8 @@ export const env = createEnv({
 		// Direct (non-pooled) connection, used only by `prisma migrate`. Can be
 		// the same value as DATABASE_URL for local dev.
 		DIRECT_URL: z.string().url(),
+		// Optional: without it the admin hides the Preview image upload button.
+		BLOB_READ_WRITE_TOKEN: z.string().optional(),
 		NODE_ENV: z
 			.enum(["development", "test", "production"])
 			.default("development"),
@@ -50,6 +52,7 @@ export const env = createEnv({
 		ADMIN_PASSWORD_HASH: process.env.ADMIN_PASSWORD_HASH,
 		DATABASE_URL: process.env.DATABASE_URL,
 		DIRECT_URL: process.env.DIRECT_URL,
+		BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
 		NODE_ENV: process.env.NODE_ENV,
 	},
 	/**

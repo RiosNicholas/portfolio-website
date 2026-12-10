@@ -5,8 +5,6 @@
  *
  * - `heroPhoto`: one of your own street photographs, shown large on the
  *   home page next to the headline. Landscape or 4:5 portrait both work.
- * - `projectMedia`: one large, real screenshot (or poster frame) per case
- *   study, keyed by the case study's `id` (e.g. "accountabuddy").
  */
 
 export type Media = {
@@ -20,5 +18,3 @@ export type Media = {
 };
 
 export const heroPhoto: Media | null = null;
-
-export const projectMedia: Partial<Record<string, Media>> = {};

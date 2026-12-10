@@ -21,6 +21,15 @@ export const caseStudyInput = z.object({
 		.url()
 		.regex(/^https?:\/\//i, "Use an http(s) link")
 		.nullish(),
+	previewImageUrl: z
+		.string()
+		.trim()
+		.regex(
+			/^(https:\/\/\S+|\/(?!\/)\S*)$/,
+			"Use an https link or a /path in public",
+		)
+		.nullish(),
+	previewImageAlt: z.string().trim().nullish(),
 	tags: z.array(z.string()),
 });
 
