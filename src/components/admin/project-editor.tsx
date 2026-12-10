@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { upload } from "@vercel/blob/client";
+import Image from "next/image";
+import { useRef, useState } from "react";
 import {
+	AdminButton,
 	AdminField,
 	AdminInput,
 	AdminTextarea,
@@ -31,6 +34,8 @@ const blank: CaseStudyData = {
 	highlightLabel: null,
 	description: "",
 	url: null,
+	previewImageUrl: null,
+	previewImageAlt: null,
 	tags: [],
 	sortOrder: 0,
 	createdAt: new Date(0),
@@ -45,6 +50,8 @@ type Form = {
 	organization: string;
 	context: string;
 	url: string;
+	previewImageUrl: string;
+	previewImageAlt: string;
 	date: DateForm;
 	description: string;
 	tags: string[];
@@ -61,6 +68,8 @@ function toForm(project: CaseStudyData | null): Form {
 		organization: base.organization ?? "",
 		context: base.context ?? "",
 		url: base.url ?? "",
+		previewImageUrl: base.previewImageUrl ?? "",
+		previewImageAlt: base.previewImageAlt ?? "",
 		date: toDateForm(base),
 		description: base.description,
 		tags: base.tags,
@@ -72,11 +81,13 @@ function toForm(project: CaseStudyData | null): Form {
 export function ProjectEditor({
 	project,
 	projects,
+	canUpload,
 	onClose,
 	onSaved,
 }: {
 	project: CaseStudyData | null;
 	projects: CaseStudyData[];
+	canUpload: boolean;
 	onClose: () => void;
 	onSaved: (message: string) => void;
 }) {
@@ -84,6 +95,9 @@ export function ProjectEditor({
 	const initial = toForm(project);
 	const [form, setForm] = useState(initial);
 	const [error, setError] = useState<string | null>(null);
+	const [imageNote, setImageNote] = useState<string | null>(null);
+	const [uploading, setUploading] = useState(false);
+	const fileInput = useRef<HTMLInputElement>(null);
 
 	const set = <K extends keyof Form>(key: K, value: Form[K]) =>
 		setForm((f) => ({ ...f, [key]: value }));
@@ -101,6 +115,30 @@ export function ProjectEditor({
 		onSuccess: onSuccess("Saved"),
 		onError,
 	});
+	const fetchImage = api.caseStudy.previewFromUrl.useMutation({
+		onSuccess: (image) => {
+			if (image) set("previewImageUrl", image);
+			else setImageNote("No preview image found at that link");
+		},
+		onError: () => setImageNote("No preview image found at that link"),
+	});
+
+	async function uploadImage(file: File) {
+		setImageNote(null);
+		setUploading(true);
+		try {
+			const blob = await upload(file.name, file, {
+				access: "public",
+				contentType: file.type,
+				handleUploadUrl: "/api/blob/upload",
+			});
+			set("previewImageUrl", blob.url);
+		} catch {
+			setImageNote("Upload failed. Use a png, jpeg or webp up to 4 MB.");
+		} finally {
+			setUploading(false);
+		}
+	}
 
 	const linkId = form.id ?? slugify(form.title);
 	const input = {
@@ -114,6 +152,8 @@ export function ProjectEditor({
 		highlightLabel: form.highlightLabel.trim() || null,
 		description: form.description.trim(),
 		url: form.url.trim() || null,
+		previewImageUrl: form.previewImageUrl.trim() || null,
+		previewImageAlt: form.previewImageAlt.trim() || null,
 		tags: form.tags,
 	};
 
@@ -136,6 +176,13 @@ export function ProjectEditor({
 		}
 		if (!caseStudyInput.shape.url.safeParse(input.url).success) {
 			setError("Use a full http(s) link.");
+			return;
+		}
+		if (
+			!caseStudyInput.shape.previewImageUrl.safeParse(input.previewImageUrl)
+				.success
+		) {
+			setError("Use an https link or a /path in public for the preview image.");
 			return;
 		}
 		if (!!input.highlightValue !== !!input.highlightLabel) {
@@ -225,6 +272,92 @@ export function ProjectEditor({
 						placeholder="https://"
 						type="url"
 						value={form.url}
+					/>
+				</AdminField>
+			</AdminGroup>
+
+			<AdminGroup title="Preview image">
+				<AdminField
+					className="sm:col-span-2"
+					hint="A full link or a /path in public. Left empty, it fills from the live link."
+					htmlFor="previewImageUrl"
+					label="Image"
+				>
+					<AdminInput
+						id="previewImageUrl"
+						onChange={(e) => set("previewImageUrl", e.target.value)}
+						placeholder="https:// or /projects/name.png"
+						value={form.previewImageUrl}
+					/>
+				</AdminField>
+				<div className="flex flex-wrap gap-2 sm:col-span-2">
+					<AdminButton
+						disabled={!form.url.trim() || fetchImage.isPending}
+						onClick={() => fetchImage.mutate({ url: form.url.trim() })}
+						size="sm"
+					>
+						Fetch from link
+					</AdminButton>
+					{canUpload && (
+						<AdminButton
+							disabled={uploading}
+							onClick={() => fileInput.current?.click()}
+							size="sm"
+						>
+							{uploading ? "Uploading…" : "Upload"}
+						</AdminButton>
+					)}
+					<input
+						accept="image/png,image/jpeg,image/webp"
+						className="hidden"
+						onChange={(e) => {
+							const file = e.target.files?.[0];
+							if (file) uploadImage(file);
+							e.target.value = "";
+						}}
+						ref={fileInput}
+						type="file"
+					/>
+				</div>
+				{imageNote && (
+					<p
+						aria-live="polite"
+						className="m-0 text-ink-muted text-sm sm:col-span-2"
+					>
+						{imageNote}
+					</p>
+				)}
+				{form.previewImageUrl && (
+					<div className="flex flex-wrap items-end gap-3 sm:col-span-2">
+						<div className="relative aspect-video w-40 overflow-hidden rounded-2xl bg-surface-raised">
+							<Image
+								alt="Current preview image"
+								className="object-cover"
+								fill
+								sizes="10rem"
+								src={form.previewImageUrl}
+								unoptimized={!form.previewImageUrl.startsWith("/")}
+							/>
+						</div>
+						<AdminButton
+							onClick={() => set("previewImageUrl", "")}
+							size="sm"
+							variant="danger"
+						>
+							Remove image
+						</AdminButton>
+					</div>
+				)}
+				<AdminField
+					className="sm:col-span-2"
+					hint="Leave empty to read Screenshot of the project title."
+					htmlFor="previewImageAlt"
+					label="Alt text (optional)"
+				>
+					<AdminInput
+						id="previewImageAlt"
+						onChange={(e) => set("previewImageAlt", e.target.value)}
+						value={form.previewImageAlt}
 					/>
 				</AdminField>
 			</AdminGroup>
