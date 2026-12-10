@@ -17,8 +17,13 @@ export function CaseStudyTags({ tags }: { tags: string[] }) {
 			aria-label="Built with"
 			className="mt-4 mb-0 flex list-none flex-wrap gap-2 p-0"
 		>
-			{(expanded ? tags : tags.slice(0, VISIBLE_TAGS)).map((tag) => (
-				<li className={cn(pill, "bg-surface-raised text-ink")} key={tag}>
+			{/* Hidden rather than left out, so every tag stays in the HTML. */}
+			{tags.map((tag, i) => (
+				<li
+					className={cn(pill, "bg-surface-raised text-ink")}
+					hidden={!expanded && i >= VISIBLE_TAGS}
+					key={tag}
+				>
 					{tag}
 				</li>
 			))}
@@ -27,7 +32,9 @@ export function CaseStudyTags({ tags }: { tags: string[] }) {
 					<button
 						aria-expanded={expanded}
 						aria-label={
-							expanded ? "Show fewer tags" : `Show ${hidden} more tags`
+							expanded
+								? undefined
+								: `+${hidden} more ${hidden === 1 ? "tag" : "tags"}`
 						}
 						className={cn(
 							pill,

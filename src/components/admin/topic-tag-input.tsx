@@ -132,7 +132,7 @@ function SortableTag({
 	} = useSortable({ id: tag });
 	return (
 		<li
-			className="relative inline-flex items-center gap-1 rounded-full bg-surface-hover py-1 pr-1 pl-3 font-medium text-ink text-sm data-dragging:z-10 data-dragging:shadow-md"
+			className="relative inline-flex items-center gap-1 rounded-full bg-surface-hover pr-1 font-medium text-ink text-sm data-dragging:z-10 data-dragging:shadow-pop"
 			data-dragging={isDragging || undefined}
 			ref={setNodeRef}
 			// Translate, not Transform: the rect strategy scales items to the
@@ -140,7 +140,7 @@ function SortableTag({
 			style={{ transform: CSS.Translate.toString(transform), transition }}
 		>
 			<button
-				className="cursor-grab touch-manipulation"
+				className="cursor-grab touch-manipulation py-1 pl-3 active:cursor-grabbing"
 				ref={setActivatorNodeRef}
 				{...listeners}
 				aria-keyshortcuts="ArrowLeft ArrowRight"
