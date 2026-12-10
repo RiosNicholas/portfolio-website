@@ -2,11 +2,7 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 
 import { caseStudyInput } from "~/server/api/schemas/case-study";
-import {
-	adminProcedure,
-	createTRPCRouter,
-	publicProcedure,
-} from "~/server/api/trpc";
+import { adminProcedure, createTRPCRouter } from "~/server/api/trpc";
 import { fetchPreviewImage } from "~/server/link-preview";
 
 /** The admin's image wins. Otherwise the link's og:image fills in. */
@@ -21,7 +17,7 @@ async function previewImageFor(
 export const caseStudyRouter = createTRPCRouter({
 	// Read straight from the database, not the data cache, so /admin never
 	// lists a row that is already gone.
-	all: publicProcedure.query(({ ctx }) =>
+	all: adminProcedure.query(({ ctx }) =>
 		ctx.db.caseStudy.findMany({ orderBy: { sortOrder: "asc" } }),
 	),
 
