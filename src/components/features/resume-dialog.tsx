@@ -16,14 +16,19 @@ import { cn } from "~/lib/utils";
 
 /**
  * Phones get a plain download: iOS Safari embeds show only page 1 of a PDF,
- * so the dialog is desktop only. `openResume` comes from `?resume=1`.
+ * so the dialog is desktop only. `?resume` opens it on load; closing drops it so
+ * a reload stays closed.
  */
-export function ResumeDialog({ openResume }: { openResume: boolean }) {
+export function ResumeDialog() {
 	const [open, setOpen] = useState(false);
 
 	useEffect(() => {
-		if (openResume && matchMedia("(min-width: 768px)").matches) setOpen(true);
-	}, [openResume]);
+		if (
+			new URLSearchParams(location.search).has("resume") &&
+			matchMedia("(min-width: 768px)").matches
+		)
+			setOpen(true);
+	}, []);
 
 	return (
 		<>
@@ -35,7 +40,13 @@ export function ResumeDialog({ openResume }: { openResume: boolean }) {
 			>
 				Download resume
 			</ButtonLink>
-			<Dialog onOpenChange={setOpen} open={open}>
+			<Dialog
+				onOpenChange={(next) => {
+					setOpen(next);
+					if (!next) history.replaceState(null, "", location.pathname);
+				}}
+				open={open}
+			>
 				<DialogTrigger
 					className={cn(
 						buttonVariants({ variant: "pop" }),

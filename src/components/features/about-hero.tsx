@@ -7,7 +7,7 @@ import {
 import { Reveal } from "~/components/ui/reveal";
 import { getProfile } from "~/server/data/profile";
 
-export async function AboutHero({ openResume }: { openResume: boolean }) {
+export async function AboutHero() {
 	const profile = await getProfile();
 	return (
 		<HeroField className={pageHeroClass} labelledBy="about-title">
@@ -26,7 +26,7 @@ export async function AboutHero({ openResume }: { openResume: boolean }) {
 					{profile.intro}
 				</Reveal>
 				<Reveal className="md:col-span-4 md:flex md:justify-end" delay={0.4}>
-					<ResumeDialog openResume={openResume} />
+					<ResumeDialog />
 				</Reveal>
 			</div>
 		</HeroField>
