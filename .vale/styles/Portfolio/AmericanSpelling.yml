@@ -90,3 +90,8 @@ swap:
   '\bwhilst\b': while
   '\bamongst\b': among
   '\blearnt\b': learned
+  '\bartefact\b': artifact
+  '\bartefacts\b': artifacts
+  '\bpractise\b': practice
+  '\bsceptical\b': skeptical
+  '\bgreyscale\b': grayscale
