@@ -1,6 +1,7 @@
+import { TRPCError } from "@trpc/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
-import { skillInput } from "~/server/api/schemas/skill";
+import { skillInput, skillUpdate } from "~/server/api/schemas/skill";
 import { adminProcedure, createTRPCRouter } from "~/server/api/trpc";
 
 export const skillRouter = createTRPCRouter({
@@ -17,8 +18,22 @@ export const skillRouter = createTRPCRouter({
 	}),
 
 	update: adminProcedure
-		.input(skillInput.partial().extend({ id: z.string() }))
+		.input(skillUpdate)
 		.mutation(async ({ ctx, input: { id, ...data } }) => {
+			// A partial update has no kind, so check the stored row before a
+			// skill can lose its group.
+			if (data.group === null) {
+				const row = await ctx.db.skill.findUnique({
+					where: { id },
+					select: { kind: true },
+				});
+				if (row?.kind === "SKILL") {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message: "Pick a group for this skill.",
+					});
+				}
+			}
 			const updated = await ctx.db.skill.update({ where: { id }, data });
 			revalidateTag("skills");
 			return updated;
