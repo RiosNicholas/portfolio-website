@@ -7,17 +7,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 npm run dev          # Start dev server (Next.js + Turbo)
 npm run build        # Production build
-npm run check        # Lint/format with Biome
-npm run check:write  # Auto-fix lint/format issues
+npm run preview      # Build, then serve the build
+npm run verify       # lint + typecheck + unit tests (run before finishing)
+npm run lint         # lint:code (Biome) + lint:prose (Vale)
+npm run lint:fix     # Auto-fix Biome lint/format issues
 npm run typecheck    # TypeScript type check (no emit)
 npm test             # Vitest unit tests, no database needed
 npm run test:watch   # Vitest in watch mode
 npm run test:e2e     # Playwright tests, setup in README "Testing"
 
-npm run db:push      # Push Prisma schema changes to DB
-npm run db:generate  # Create and apply a migration in dev
-npm run db:migrate   # Apply committed migrations
-npm run db:studio    # Open Prisma Studio GUI
+npm run db:start          # Start the local Postgres container (Docker/Podman)
+npm run db:push           # Push Prisma schema changes to DB
+npm run db:migrate:dev    # Create and apply a migration in dev
+npm run db:migrate:deploy # Apply committed migrations
+npm run db:seed           # Load sample content (empty DB only)
+npm run db:studio         # Open Prisma Studio GUI
 npm run auth:hash    # Hash an admin password
 ```
 
@@ -66,7 +70,7 @@ Tailwind CSS v4 via PostCSS. Global styles and CSS variables are in `src/styles/
 
 ### Environment Variables
 
-Validated at build time via `env.js` (`@t3-oss/env-nextjs`). Required vars: `AUTH_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `DATABASE_URL`, `DIRECT_URL`. Adding new env vars requires updating `env.js`.
+Validated at build time via `src/env.js` (`@t3-oss/env-nextjs`). Required vars: `AUTH_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `DATABASE_URL`, `DIRECT_URL`. Adding new env vars requires updating `src/env.js`.
 
 ### Design System
 
@@ -74,7 +78,7 @@ Validated at build time via `env.js` (`@t3-oss/env-nextjs`). Required vars: `AUT
 
 ## Code Quality
 
-Biome handles both formatting and linting (not ESLint/Prettier). The `useSortedClasses` rule enforces Tailwind class ordering in `cn()`, `clsx()`, and `cva()` calls. Run `npm run check:write` to auto-fix.
+Biome handles both formatting and linting (not ESLint/Prettier). The `useSortedClasses` rule enforces Tailwind class ordering in `cn()`, `clsx()`, and `cva()` calls. Run `npm run lint:fix` to auto-fix.
 
 - Avoid magic numbers. Use tokens, the Tailwind scale, or one named variable that other values derive from. If a number has to stay, say what it means in a short comment.
 - Mobile first. Check every change at phone widths (360-430px), not just desktop.

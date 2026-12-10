@@ -22,11 +22,11 @@ You need Node.js 24 (see `.nvmrc`) and Docker or Podman.
 git clone https://github.com/RiosNicholas/portfolio-website.git
 cd portfolio-website
 cp .env.example .env
-./start-database.sh
+npm run db:start
 npm install
 ```
 
-`start-database.sh` reads `DATABASE_URL` from `.env`, so run it after the copy.
+`npm run db:start` reads `DATABASE_URL` from `.env`, so run it after the copy.
 It offers to replace the example password with a random one.
 
 Fill in these values in `.env`:
@@ -39,8 +39,8 @@ Fill in these values in `.env`:
 Create the tables and load the sample content:
 
 ```bash
-npm run db:migrate
-npx prisma db seed
+npm run db:migrate:deploy
+npm run db:seed
 ```
 
 Run the seed once, on an empty database. It deletes and recreates CV entries,
@@ -58,11 +58,15 @@ hashed. `npm run dev` and `npm run build` check every variable in `src/env.js`.
 | `npm run dev` | Dev server with Turbopack on port 3000 |
 | `npm run build` | Production build. Needs all required env vars |
 | `npm start` | Serve the build. Needs `AUTH_TRUST_HOST=true` or sign-in fails |
-| `npm run check` | Biome lint and format check (`check:write` fixes) |
+| `npm run preview` | Build, then serve the build |
+| `npm run lint` | Run `lint:code` (Biome) and `lint:prose` (Vale). `lint:fix` fixes code issues |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest unit tests. See Testing for e2e |
-| `npm run db:migrate` | Apply committed migrations |
-| `npm run db:generate` | Create a migration from schema changes |
+| `npm run verify` | Lint, typecheck, and unit tests. The same checks CI runs first |
+| `npm run db:start` | Start the local Postgres container |
+| `npm run db:migrate:deploy` | Apply committed migrations |
+| `npm run db:migrate:dev` | Create and apply a migration from schema changes |
+| `npm run db:seed` | Load the sample content. Empty databases only |
 | `npm run auth:hash` | Hash an admin password for `ADMIN_PASSWORD_HASH` |
 
 ## Project layout
@@ -108,8 +112,8 @@ Nav links, profile URLs, `siteUrl`, and structured data live in code, in
 - Stop `npm run dev`. Outside CI, Playwright reuses any server already on port
   3000, so the tests would hit dev instead of the build.
 
-`.github/workflows/ci.yml` runs lint, typecheck, tests, migrations, seed,
-build, and e2e on every pull request and push to `main`.
+`.github/workflows/ci.yml` runs `verify` (lint, typecheck,
+tests), then migrations, seed, build, and e2e on every pull request and push to `main`.
 
 ## Deploying
 
