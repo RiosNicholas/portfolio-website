@@ -190,8 +190,8 @@ Plain CSS animations are throttled via `:root[data-motion="low"] *` and the
   role, organization and context (whichever are set), then the description
   beside the optional highlight figure, and the tags as pill chips on
   `surface-raised`. The optional Preview image closes the card: a 140px phone
-  or 200px desktop crop, square on top and rounded below, whose bottom fades
-  into the card's `surface`. It opens the full screenshot in a
+  or 200px desktop crop with rounded top corners that runs off the card's
+  bottom edge, so the card cuts it off as a peek. It opens the full screenshot in a
   dialog.
 - **CV** (`AboutBio`) - on `/about`, each section (Summary, Experience,
   Education, Awards, Activities, Certifications) is a stacked band inside the
@@ -233,8 +233,7 @@ Plain CSS animations are throttled via `:root[data-motion="low"] *` and the
   components - use the semantic utilities.
 - Don't add type sizes outside the type scale in the section above on public pages.
 - Don't add gradients or drop shadows. The only gradients are the fade masks
-  on the skills marquee and on capped LinkedIn embeds in the Writing feed,
-  and the `surface` fade over the bottom of case study Preview images.
+  on the skills marquee and on capped LinkedIn embeds in the Writing feed.
 - Don't add a profile photo. The site stays about the work.
 - Don't add stand-in images. `src/lib/media.ts` stays empty until there's a
   real photo or screenshot.
