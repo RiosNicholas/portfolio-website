@@ -45,6 +45,8 @@ type ButtonLinkProps = VariantProps<typeof buttonVariants> & {
 	label?: string;
 };
 
+export const newTabHint = " (opens in a new tab)";
+
 export function ButtonLink({
 	href,
 	children,
@@ -56,7 +58,7 @@ export function ButtonLink({
 	size,
 }: ButtonLinkProps) {
 	const classes = cn(buttonVariants({ variant, size }), className);
-	const hint = external ? " (opens in a new tab)" : "";
+	const hint = external ? newTabHint : "";
 	const arrow = external && size !== "icon" && (
 		<ArrowUpRight
 			aria-hidden

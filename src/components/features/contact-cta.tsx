@@ -1,6 +1,10 @@
 import { LinkedInLogoIcon } from "@radix-ui/react-icons";
 
-import { ButtonLink, textLinkClass } from "~/components/ui/button-link";
+import {
+	ButtonLink,
+	newTabHint,
+	textLinkClass,
+} from "~/components/ui/button-link";
 import { Reveal } from "~/components/ui/reveal";
 import { contactEmail, profileLinks } from "~/lib/site-links";
 import { cn } from "~/lib/utils";
@@ -49,7 +53,7 @@ export async function ContactCta() {
 						target="_blank"
 					>
 						View full resume
-						<span className="sr-only"> (opens in a new tab)</span>
+						<span className="sr-only">{newTabHint}</span>
 					</a>
 				</Reveal>
 			</div>
