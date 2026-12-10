@@ -19,7 +19,8 @@ const config = {
 	async redirects() {
 		return [
 			{ source: "/work", destination: "/projects", permanent: true },
-			{ source: "/resume", destination: "/about?resume=1", permanent: true },
+			// Not permanent: browsers cache 308s, and this target carries UI state.
+			{ source: "/resume", destination: "/about?resume=1", permanent: false },
 		];
 	},
 	// Friendly save name for the resume; the URL stays lowercase and hyphenated.
