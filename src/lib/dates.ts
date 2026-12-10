@@ -132,3 +132,9 @@ export function fromDateForm(f: DateForm): DateFields {
 		present: f.present,
 	};
 }
+
+/** The newest of the dates as ISO, or undefined when there are none. */
+export function latestDate(dates: (Date | null)[]): string | undefined {
+	const times = dates.flatMap((d) => (d ? [d.getTime()] : []));
+	return times.length ? new Date(Math.max(...times)).toISOString() : undefined;
+}

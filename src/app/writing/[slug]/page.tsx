@@ -6,7 +6,7 @@ import { ArticleBody } from "~/components/features/article-body";
 import { JsonLd } from "~/components/layout/json-ld";
 import { textLinkClass } from "~/components/ui/button-link";
 import { siteUrl } from "~/lib/site-links";
-import { personJsonLd } from "~/lib/structured-data";
+import { person } from "~/lib/structured-data";
 import { cn } from "~/lib/utils";
 import {
 	getArticleBySlug,
@@ -46,7 +46,6 @@ export default async function ArticlePage({ params }: Props) {
 	if (!article) notFound();
 
 	const url = `${siteUrl}/writing/${slug}`;
-	const { "@context": _, ...author } = personJsonLd;
 	const date = new Date(article.publishedAt).toLocaleDateString("en-US", {
 		year: "numeric",
 		month: "short",
@@ -66,7 +65,8 @@ export default async function ArticlePage({ params }: Props) {
 					dateModified: article.updatedAt,
 					url,
 					mainEntityOfPage: url,
-					author,
+					image: `${url}/opengraph-image`,
+					author: person,
 				}}
 			/>
 

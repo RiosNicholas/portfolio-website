@@ -4,6 +4,7 @@ import {
 	type DateFields,
 	formatDateRange,
 	fromDateForm,
+	latestDate,
 	sortByDate,
 	toDateForm,
 	yearsOfExperience,
@@ -183,5 +184,22 @@ describe("toDateForm and fromDateForm", () => {
 			endMonth: null,
 			present: true,
 		});
+	});
+});
+
+describe("latestDate", () => {
+	it("returns the newest date as ISO, skipping nulls", () => {
+		expect(
+			latestDate([
+				new Date("2026-01-02T00:00:00Z"),
+				null,
+				new Date("2026-03-04T05:06:07Z"),
+			]),
+		).toBe("2026-03-04T05:06:07.000Z");
+	});
+
+	it("returns undefined when there is no date", () => {
+		expect(latestDate([null, null])).toBeUndefined();
+		expect(latestDate([])).toBeUndefined();
 	});
 });
