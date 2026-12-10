@@ -159,3 +159,11 @@ model Profile {
   contactLede  String
   updatedAt    DateTime @updatedAt
 }
+
+model AuthAttempt {
+  key       String   @id
+  count     Int      @default(1)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}

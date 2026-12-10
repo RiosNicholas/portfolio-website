@@ -22,6 +22,10 @@ const dnsTable: Record<string, string[]> = {
 	"mapped.test": ["::ffff:10.0.0.5"],
 	"v6-internal.test": ["fd00::1"],
 	"split.test": ["93.184.216.34", "192.168.1.10"],
+	"ietf.test": ["192.0.0.9"],
+	"benchmark.test": ["198.18.0.9"],
+	"nat64.test": ["64:ff9b::a00:1"],
+	"6to4.test": ["2002:c000:201::1"],
 };
 
 const lookupMock = vi.mocked(lookup);
@@ -216,6 +220,10 @@ describe("fetchPreviewImage", () => {
 		["an IPv4-mapped private address", "https://mapped.test/"],
 		["a unique-local IPv6 address", "https://v6-internal.test/"],
 		["a host that also resolves to a private address", "https://split.test/"],
+		["an IETF protocol assignment address", "https://ietf.test/"],
+		["a benchmarking address", "https://benchmark.test/"],
+		["a NAT64 address", "https://nat64.test/"],
+		["a 6to4 address", "https://6to4.test/"],
 		["a host that does not resolve", "https://nowhere.test/"],
 	])("never fetches %s", async (_label, url) => {
 		serve({});

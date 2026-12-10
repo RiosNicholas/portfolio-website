@@ -1,16 +1,12 @@
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { languageInput } from "~/server/api/schemas/language";
-import {
-	adminProcedure,
-	createTRPCRouter,
-	publicProcedure,
-} from "~/server/api/trpc";
+import { adminProcedure, createTRPCRouter } from "~/server/api/trpc";
 
 export const languageRouter = createTRPCRouter({
 	// Read straight from the database, not the data cache, so /admin never
 	// lists a row that is already gone.
-	all: publicProcedure.query(({ ctx }) =>
+	all: adminProcedure.query(({ ctx }) =>
 		ctx.db.language.findMany({ orderBy: { sortOrder: "asc" } }),
 	),
 

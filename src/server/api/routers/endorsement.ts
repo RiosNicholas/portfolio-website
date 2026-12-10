@@ -2,20 +2,14 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 
 import { endorsementInput } from "~/server/api/schemas/endorsement";
-import {
-	adminProcedure,
-	createTRPCRouter,
-	publicProcedure,
-} from "~/server/api/trpc";
-import { getPublishedEndorsements } from "~/server/data/endorsements";
+import { adminProcedure, createTRPCRouter } from "~/server/api/trpc";
 
 export const endorsementRouter = createTRPCRouter({
 	// Read straight from the database, not the data cache, so /admin never
 	// lists a row that is already gone.
-	all: publicProcedure.query(({ ctx }) =>
+	all: adminProcedure.query(({ ctx }) =>
 		ctx.db.endorsement.findMany({ orderBy: { sortOrder: "asc" } }),
 	),
-	published: publicProcedure.query(() => getPublishedEndorsements()),
 
 	create: adminProcedure
 		.input(endorsementInput)

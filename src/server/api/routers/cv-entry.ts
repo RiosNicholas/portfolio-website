@@ -2,16 +2,12 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { sortByDate } from "~/lib/dates";
 import { cvEntryInput } from "~/server/api/schemas/cv-entry";
-import {
-	adminProcedure,
-	createTRPCRouter,
-	publicProcedure,
-} from "~/server/api/trpc";
+import { adminProcedure, createTRPCRouter } from "~/server/api/trpc";
 
 export const cvEntryRouter = createTRPCRouter({
 	// Read straight from the database, not the data cache, so /admin never
 	// lists a row that is already gone.
-	all: publicProcedure.query(async ({ ctx }) =>
+	all: adminProcedure.query(async ({ ctx }) =>
 		sortByDate(await ctx.db.cvEntry.findMany()),
 	),
 

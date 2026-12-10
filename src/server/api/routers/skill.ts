@@ -1,23 +1,14 @@
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { skillInput } from "~/server/api/schemas/skill";
-import {
-	adminProcedure,
-	createTRPCRouter,
-	publicProcedure,
-} from "~/server/api/trpc";
-import { getSkillsByKind } from "~/server/data/skills";
-import { SkillKind } from "../../../../generated/prisma";
+import { adminProcedure, createTRPCRouter } from "~/server/api/trpc";
 
 export const skillRouter = createTRPCRouter({
 	// Read straight from the database, not the data cache, so /admin never
 	// lists a row that is already gone.
-	all: publicProcedure.query(({ ctx }) =>
+	all: adminProcedure.query(({ ctx }) =>
 		ctx.db.skill.findMany({ orderBy: { sortOrder: "asc" } }),
 	),
-	byKind: publicProcedure
-		.input(z.object({ kind: z.nativeEnum(SkillKind) }))
-		.query(({ input }) => getSkillsByKind(input.kind)),
 
 	create: adminProcedure.input(skillInput).mutation(async ({ ctx, input }) => {
 		const created = await ctx.db.skill.create({ data: input });
