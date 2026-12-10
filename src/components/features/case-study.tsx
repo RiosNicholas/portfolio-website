@@ -15,10 +15,10 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
 		>
 			<Reveal className="rounded-3xl bg-surface p-card">
 				{study.previewImageUrl && (
-					<div className="relative -mx-card -mt-card mb-card aspect-video overflow-hidden rounded-t-3xl bg-surface-raised">
+					<div className="relative -mx-card -mt-card mb-card h-18 overflow-hidden rounded-t-3xl bg-surface-raised md:h-30">
 						<Image
 							alt={study.previewImageAlt || `Screenshot of ${study.title}`}
-							className="object-cover"
+							className="object-cover object-top"
 							fill
 							sizes="(min-width: 1024px) 75vw, 100vw"
 							src={study.previewImageUrl}
