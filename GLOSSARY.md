@@ -40,6 +40,14 @@ _Avoid_: Endorsement (LinkedIn uses that for one-click skill votes), testimonial
 A project write-up on the Projects page, reachable by its own anchor rather than its own page.
 _Avoid_: Work item, project page
 
+**Preview image**:
+The picture shown with a Case study or a link Mention, taken from the linked page's own share image unless an admin overrides it.
+_Avoid_: Thumbnail, screenshot, project media
+
+**Share card**:
+The image a page of this site shows when its link is shared on social apps or in messages.
+_Avoid_: OG image, preview image, social card
+
 ## Writing
 
 **Article**:
