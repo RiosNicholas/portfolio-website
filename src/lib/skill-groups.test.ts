@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { groupSkills } from "./skill-groups";
+import { groupSkills, spliceGroupOrder } from "./skill-groups";
 
 const skill = (
 	label: string,
@@ -51,5 +51,19 @@ describe("groupSkills", () => {
 
 	it("returns nothing for an empty list", () => {
 		expect(groupSkills([])).toEqual([]);
+	});
+});
+
+describe("spliceGroupOrder", () => {
+	it("puts the new order into the group's slots and keeps other groups", () => {
+		expect(
+			spliceGroupOrder(["f1", "a1", "a2", "b1"], ["a1", "a2"], ["a2", "a1"]),
+		).toEqual(["f1", "a2", "a1", "b1"]);
+	});
+
+	it("keeps a group's slots when its ids are not contiguous", () => {
+		expect(
+			spliceGroupOrder(["a1", "b1", "a2", "b2"], ["a1", "a2"], ["a2", "a1"]),
+		).toEqual(["a2", "b1", "a1", "b2"]);
 	});
 });

@@ -19,7 +19,12 @@ import {
 } from "~/components/admin/admin-ui";
 import { AdminEditor, AdminGroup } from "~/components/admin/editor";
 import { SortableList, SortableRow } from "~/components/admin/sortable-list";
-import { SKILL_GROUP_HEADINGS } from "~/lib/skill-groups";
+import {
+	groupSkills,
+	SKILL_GROUP_HEADINGS,
+	spliceGroupOrder,
+} from "~/lib/skill-groups";
+import { skillInput } from "~/server/api/schemas/skill";
 import { api } from "~/trpc/react";
 
 type SkillKind = "SKILL" | "TOOL";
@@ -44,6 +49,14 @@ const emptyForm: FormState = {
 	label: "",
 	group: null,
 };
+
+const groupOptions = (
+	Object.entries(SKILL_GROUP_HEADINGS) as [SkillGroup, string][]
+).map(([group, heading]) => (
+	<option key={group} value={group}>
+		{heading}
+	</option>
+));
 
 export default function AdminSkillsPage() {
 	const utils = api.useUtils();
@@ -71,6 +84,12 @@ export default function AdminSkillsPage() {
 			utils.skill.all.invalidate();
 			flash("Deleted");
 		},
+		onError: (e) => setError(e.message),
+	});
+	const groupMutation = api.skill.update.useMutation({
+		onMutate: () => setError(null),
+		onSuccess: () => flash("Group saved"),
+		onSettled: () => utils.skill.all.invalidate(),
 		onError: (e) => setError(e.message),
 	});
 
@@ -102,6 +121,8 @@ export default function AdminSkillsPage() {
 
 	const skillRows = skills?.filter((s) => s.kind === "SKILL") ?? [];
 	const toolRows = skills?.filter((s) => s.kind === "TOOL") ?? [];
+	const skillGroups = groupSkills(skillRows);
+	const skillIds = skillGroups.flatMap((g) => g.skills.map((s) => s.id));
 
 	return (
 		<div>
@@ -111,14 +132,14 @@ export default function AdminSkillsPage() {
 						New skill or tool
 					</AdminButton>
 				}
-				description="Your skills and favorite tools on the home page. Drag to change their order."
+				description="Your skills and favorite tools on the home page. Drag to change their order within a group."
 				title="Skills & tools"
 			/>
 
 			<div className="mb-4">
 				<AdminSaveStatus
 					error={error}
-					pending={deleteMutation.isPending}
+					pending={deleteMutation.isPending || groupMutation.isPending}
 					saved={saved}
 				/>
 			</div>
@@ -137,13 +158,29 @@ export default function AdminSkillsPage() {
 
 			{!isLoading && skills && skills.length > 0 && (
 				<div className="flex flex-col gap-8">
-					<SkillGroup
-						label="Skills"
-						onDelete={(id) => deleteMutation.mutate({ id })}
-						onEdit={setEditing}
-						onReorder={reorder}
-						rows={skillRows}
-					/>
+					{skillGroups.map((section) => (
+						<SkillGroup
+							key={section.heading ?? "ungrouped"}
+							label={section.heading ?? "Ungrouped"}
+							onDelete={(id) => deleteMutation.mutate({ id })}
+							onEdit={setEditing}
+							onGroupChange={(id, next) =>
+								groupMutation.mutate({ id, group: next })
+							}
+							onReorder={(ids) =>
+								// The server sets sortOrder from the ids it gets, so send every
+								// skill in display order, with only this section's slots changed.
+								reorder(
+									spliceGroupOrder(
+										skillIds,
+										section.skills.map((s) => s.id),
+										ids,
+									),
+								)
+							}
+							rows={section.skills}
+						/>
+					))}
 					<SkillGroup
 						label="Tools"
 						onDelete={(id) => deleteMutation.mutate({ id })}
@@ -197,6 +234,11 @@ function SkillEditor({
 			setError("Add a name.");
 			return;
 		}
+		const check = skillInput.safeParse(payload);
+		if (!check.success) {
+			setError(check.error.issues[0]?.message ?? "Check the form.");
+			return;
+		}
 		if (row) {
 			update.mutate({ id: row.id, ...payload });
 		} else {
@@ -247,14 +289,12 @@ function SkillEditor({
 							}
 							value={form.group ?? ""}
 						>
-							<option value="">Ungrouped</option>
-							{(Object.keys(SKILL_GROUP_HEADINGS) as SkillGroup[]).map(
-								(group) => (
-									<option key={group} value={group}>
-										{SKILL_GROUP_HEADINGS[group]}
-									</option>
-								),
+							{!form.group && (
+								<option disabled value="">
+									Choose a group
+								</option>
 							)}
+							{groupOptions}
 						</AdminSelect>
 					</AdminField>
 				)}
@@ -276,12 +316,14 @@ function SkillGroup({
 	rows,
 	onEdit,
 	onDelete,
+	onGroupChange,
 	onReorder,
 }: {
 	label: string;
 	rows: SkillRow[];
 	onEdit: (row: SkillRow) => void;
 	onDelete: (id: string) => void;
+	onGroupChange?: (id: string, group: SkillGroup) => void;
 	onReorder: (ids: string[]) => void;
 }) {
 	return (
@@ -302,9 +344,28 @@ function SkillGroup({
 									/>
 								}
 							>
-								<span className="font-semibold text-ink text-sm">
-									{row.label}
-								</span>
+								<div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+									<span className="font-semibold text-ink text-sm">
+										{row.label}
+									</span>
+									{onGroupChange && (
+										<AdminSelect
+											aria-label={`Group for ${row.label}`}
+											className="w-44 py-1.5 text-sm"
+											onChange={(e) =>
+												onGroupChange(row.id, e.target.value as SkillGroup)
+											}
+											value={row.group ?? ""}
+										>
+											{!row.group && (
+												<option disabled value="">
+													Choose a group
+												</option>
+											)}
+											{groupOptions}
+										</AdminSelect>
+									)}
+								</div>
 							</AdminListRow>
 						</SortableRow>
 					))}
