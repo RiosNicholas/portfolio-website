@@ -189,8 +189,9 @@ Plain CSS animations are throttled via `:root[data-motion="low"] *` and the
   with an up-right arrow when the project has a URL) with dates on the right,
   role, organization and context (whichever are set), then the description
   beside the optional highlight figure, and the tags as pill chips on
-  `surface-raised`. The optional Preview image closes the card: a 140px phone
-  or 200px desktop crop with rounded top corners that runs off the card's
+  `surface-raised`. Past the first 8, a bordered "+N" pill shows the rest
+  and turns into "Show less". The optional Preview image closes the card: a
+  140px phone or 200px desktop crop with rounded top corners that runs off the card's
   bottom edge, so the card cuts it off as a peek. It opens the full screenshot in a
   dialog.
 - **CV** (`AboutBio`) - on `/about`, each section (Summary, Experience,
