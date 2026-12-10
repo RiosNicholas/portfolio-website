@@ -112,7 +112,7 @@ export default async function OpengraphImage() {
 								fontSize: ROW,
 								color: subtle,
 								// Faint enough that the text stays in front, and fainter
-								// still behind the bottom line of text.
+								// still in the bottom 10 rows, behind the focus line.
 								opacity: (landmark ? 0.5 : 0.25) * (row < rows - 10 ? 1 : 0.5),
 							}}
 						>
@@ -161,6 +161,7 @@ export default async function OpengraphImage() {
 					>
 						Software Engineer
 					</div>
+					{/* 29px is sized so the focus areas fit on one line. */}
 					<div style={{ fontSize: 29, fontWeight: 600, color: pop }}>
 						Product Engineering, Frontend Architecture, Design Systems &amp;
 						Agentic AI
