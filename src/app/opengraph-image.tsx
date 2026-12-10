@@ -5,44 +5,70 @@ import { ImageResponse } from "next/og";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt =
-	"Nicholas Rios - Software Engineer. Frontend Architecture, Design Systems & Agentic AI.";
+	"Nicholas Rios - Software Engineer. Product Engineering, Frontend Architecture, Design Systems & Agentic AI.";
 
 // Light-theme hero tokens as hex: CSS custom properties from globals.css
 // aren't available in this isolated render, and Satori can't parse oklch.
 const hero = "#1447e6";
-const glyphColor = "142, 197, 255";
 const subtle = "#bedbff";
 const pop = "#ffd230";
 
-// A still frame of the hero's ASCII field (ascii-field.tsx at t = 0),
-// mirrored so its densest patch sits right of the text. The font
-// isn't monospace, so each glyph sits in its own fixed cell.
-const GLYPHS = " .·:-=+*#%@";
-const CELL = 20;
-const ROW = 26;
-const cols = size.width / CELL;
-const rows = Math.ceil(size.height / ROW);
-const field = Array.from({ length: rows * cols }, (_, i) => {
-	const x = i % cols;
-	const y = Math.floor(i / cols);
-	const nx = x / cols;
-	const mx = 1 - nx;
-	const ny = y / rows;
-	const radial = Math.hypot(mx - 0.72, ny - 0.42) * 14;
-	const v =
-		((Math.sin(mx * 7) +
-			Math.sin(ny * 5.5) +
-			Math.sin(mx * 4.2 + ny * 4.2) +
-			Math.sin(radial) +
-			4) /
-			8) **
-			2 *
-		1.1;
-	const glyph = GLYPHS[Math.floor(Math.min(1, v) * (GLYPHS.length - 1))];
-	// Quiet on the left where the text sits, fuller to the right.
-	const alpha = (0.12 + v * 0.6) * (0.12 + 0.88 * nx * nx);
-	return { x, y, glyph, alpha };
-}).filter((cell) => cell.glyph !== " " && cell.alpha > 0.06);
+// The New York skyline in ASCII, drawn behind the text. The font isn't
+// monospace, so each glyph sits in its own fixed cell.
+const CELL = 10;
+const ROW = 14;
+const rows = size.height / ROW;
+
+type Tier = [center: number, halfWidth: number, topRow: number];
+// Each tier runs down to the street, and later ones draw in front.
+const CITY: Tier[] = [
+	[4, 4, 34],
+	[12, 3, 30],
+	[21, 5, 36],
+	[30, 3, 32],
+	[39, 5, 37],
+	[48, 4, 29],
+	[56, 3, 33],
+	[75, 4, 27],
+	[97, 4, 25],
+	[116, 4, 28],
+];
+const LANDMARKS: Tier[] = [
+	// One World Trade Center
+	[66, 0, 3],
+	[66, 2, 10],
+	[66, 3, 17],
+	[66, 4, 25],
+	[66, 5, 33],
+	// Empire State Building
+	[87, 0, 5],
+	[87, 1, 11],
+	[87, 3, 14],
+	[87, 5, 19],
+	[87, 8, 31],
+	// Chrysler Building
+	[107, 0, 9],
+	[107, 1, 15],
+	[107, 2, 18],
+	[107, 3, 21],
+	[107, 5, 25],
+];
+
+const skyline = new Map<string, { glyph: string; landmark: boolean }>();
+for (const [i, [center, half, top]] of [...CITY, ...LANDMARKS].entries()) {
+	const landmark = i >= CITY.length;
+	for (let row = top; row < rows; row++) {
+		for (let dx = -half; dx <= half; dx++) {
+			const key = `${center + dx},${row}`;
+			let glyph = "";
+			if (half === 0 || Math.abs(dx) === half) glyph = "|";
+			else if (row === top) glyph = "_";
+			else if (row % 2 === 0 && dx % 2 === 0) glyph = ":"; // windows
+			// A blank cell still hides whatever stands behind it.
+			skyline.set(key, { glyph, landmark });
+		}
+	}
+}
 
 export default async function OpengraphImage() {
 	// The site's own face, as static TTFs: Satori can't read next/font's woff2 or
@@ -70,23 +96,31 @@ export default async function OpengraphImage() {
 				fontWeight: 500,
 			}}
 		>
-			{field.map(({ x, y, glyph, alpha }) => (
-				<div
-					key={`${x}-${y}`}
-					style={{
-						position: "absolute",
-						left: x * CELL,
-						top: y * ROW,
-						width: CELL,
-						display: "flex",
-						justifyContent: "center",
-						fontSize: 18,
-						color: `rgba(${glyphColor}, ${Math.min(1, alpha)})`,
-					}}
-				>
-					{glyph}
-				</div>
-			))}
+			{Array.from(skyline, ([key, { glyph, landmark }]) => {
+				const [col = 0, row = 0] = key.split(",").map(Number);
+				return (
+					glyph && (
+						<div
+							key={key}
+							style={{
+								position: "absolute",
+								left: col * CELL,
+								top: row * ROW,
+								width: CELL,
+								display: "flex",
+								justifyContent: "center",
+								fontSize: ROW,
+								color: subtle,
+								// Faint enough that the text stays in front, and fainter
+								// still behind the bottom line of text.
+								opacity: (landmark ? 0.5 : 0.25) * (row < rows - 10 ? 1 : 0.5),
+							}}
+						>
+							{glyph}
+						</div>
+					)
+				);
+			})}
 			<div
 				style={{
 					display: "flex",
@@ -127,8 +161,9 @@ export default async function OpengraphImage() {
 					>
 						Software Engineer
 					</div>
-					<div style={{ fontSize: 36, fontWeight: 600, color: pop }}>
-						Frontend Architecture, Design Systems &amp; Agentic AI
+					<div style={{ fontSize: 29, fontWeight: 600, color: pop }}>
+						Product Engineering, Frontend Architecture, Design Systems &amp;
+						Agentic AI
 					</div>
 				</div>
 			</div>
