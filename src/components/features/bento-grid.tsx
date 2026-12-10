@@ -211,7 +211,7 @@ export function BentoGrid({
 			<div
 				className={cn(
 					CELL_CLASS,
-					"col-span-2 md:row-span-2 lg:col-span-3 lg:row-span-1",
+					"col-span-2 justify-start md:row-span-2 lg:col-span-3 lg:row-span-1",
 				)}
 			>
 				<CellLabel>Favorite tools and gear</CellLabel>
