@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { textLinkClass } from "~/components/ui/button-link";
@@ -13,7 +13,7 @@ export function FeaturedWork({ studies }: { studies: CaseStudy[] }) {
 			<div className="flex flex-wrap items-baseline justify-between gap-4">
 				<Reveal
 					as="h2"
-					className="m-0 font-semibold text-xl tracking-tight md:text-2xl"
+					className="m-0 font-semibold text-2xl tracking-tight md:text-3xl lg:text-4xl"
 					id="featured-work"
 				>
 					Featured work
@@ -22,7 +22,7 @@ export function FeaturedWork({ studies }: { studies: CaseStudy[] }) {
 					All projects
 				</Link>
 			</div>
-			<ul className="m-0 mt-6 grid list-none grid-cols-1 gap-3 p-0 md:mt-8 md:grid-cols-2">
+			<ul className="m-0 mt-8 grid list-none grid-cols-1 gap-3 p-0 md:mt-10 md:grid-cols-2">
 				{studies.map((study) => (
 					<li
 						className={studies.length === 1 ? "md:col-span-2" : undefined}
@@ -39,7 +39,11 @@ export function FeaturedWork({ studies }: { studies: CaseStudy[] }) {
 											alt={study.previewImageAlt ?? ""}
 											className="object-cover object-top"
 											fill
-											sizes="(min-width: 768px) 50vw, 100vw"
+											sizes={
+												studies.length === 1
+													? "100vw"
+													: "(min-width: 768px) 50vw, 100vw"
+											}
 											src={study.previewImageUrl}
 											unoptimized={!study.previewImageUrl.startsWith("/")}
 										/>
@@ -47,9 +51,9 @@ export function FeaturedWork({ studies }: { studies: CaseStudy[] }) {
 								)}
 								<div className="flex flex-1 items-end justify-between gap-4 p-4 md:p-5">
 									<div className="min-w-0">
-										<h3 className="m-0 flex items-start gap-2 font-semibold text-lg md:text-xl">
+										<h3 className="m-0 flex items-start gap-2 font-semibold text-xl tracking-tight md:text-2xl">
 											{study.title}
-											<ArrowUpRight
+											<ArrowRight
 												aria-hidden
 												className="mt-1 size-5 shrink-0"
 											/>
@@ -62,10 +66,10 @@ export function FeaturedWork({ studies }: { studies: CaseStudy[] }) {
 									</div>
 									{study.highlightValue && (
 										<p className="m-0 shrink-0 text-right">
-											<span className="block font-bold text-2xl">
+											<span className="block font-semibold text-2xl">
 												{study.highlightValue}
 											</span>
-											<span className="block text-ink-muted text-xs">
+											<span className="block text-ink-muted text-sm">
 												{study.highlightLabel}
 											</span>
 										</p>

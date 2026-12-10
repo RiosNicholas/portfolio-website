@@ -282,7 +282,7 @@ export function ProjectEditor({
 				</AdminField>
 				<AdminCheckbox
 					checked={form.featured}
-					label="Featured on home"
+					label="Featured on home (max 2)"
 					onChange={(featured) => set("featured", featured)}
 				/>
 			</AdminGroup>
