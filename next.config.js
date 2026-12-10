@@ -17,7 +17,11 @@ const config = {
 	outputFileTracingIncludes: { "/writing/**": ["./src/app/fonts/*.ttf"] },
 	// The Work page became Projects; keep old links and /work#<id> anchors alive.
 	async redirects() {
-		return [{ source: "/work", destination: "/projects", permanent: true }];
+		return [
+			{ source: "/work", destination: "/projects", permanent: true },
+			// Not permanent: browsers cache 308s, and this target carries UI state.
+			{ source: "/resume", destination: "/about?resume=1", permanent: false },
+		];
 	},
 	// Friendly save name for the resume; the URL stays lowercase and hyphenated.
 	async headers() {
@@ -45,7 +49,7 @@ const config = {
 						key: "Content-Disposition",
 						value: 'inline; filename="Nicholas_Rios_Resume.pdf"',
 					},
-					// /resume frames this PDF, so only this site may embed it.
+					// The About dialog frames this PDF, so only this site may embed it.
 					{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
 					{ key: "X-Frame-Options", value: "SAMEORIGIN" },
 				],

@@ -2,7 +2,7 @@ import { AsciiField } from "~/components/ui/ascii-field";
 import { cn } from "~/lib/utils";
 
 /**
- * Shared band for the inner-page heroes (Projects, About, Writing, Resume). It
+ * Shared band for the inner-page heroes (Projects, About, Writing). It
  * hugs its content so inner heroes stay smaller than the home hero.
  */
 export const pageHeroClass = "flex flex-col justify-end py-band";
