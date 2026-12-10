@@ -1,0 +1,62 @@
+"use client";
+
+import { Maximize2, X } from "lucide-react";
+import Image from "next/image";
+import {
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogTitle,
+	DialogTrigger,
+} from "~/components/ui/dialog";
+
+export function CaseStudyPreview({
+	alt,
+	src,
+	title,
+}: {
+	alt: string;
+	src: string;
+	title: string;
+}) {
+	return (
+		<Dialog>
+			<DialogTrigger asChild>
+				<button
+					aria-label={`View full screenshot of ${title}`}
+					className="relative block h-35 w-full cursor-zoom-in overflow-hidden rounded-2xl border border-border md:h-50"
+					type="button"
+				>
+					<Image
+						alt={alt}
+						className="mask-[linear-gradient(to_bottom,black_60%,transparent)] object-cover object-top"
+						fill
+						sizes="(min-width: 1024px) 75vw, 100vw"
+						src={src}
+						unoptimized={!src.startsWith("/")}
+					/>
+					<span className="absolute top-3 right-3 rounded-full bg-ground/80 p-2 text-ink">
+						<Maximize2 aria-hidden className="size-4" />
+					</span>
+				</button>
+			</DialogTrigger>
+			<DialogContent>
+				<div className="mb-3 flex items-center justify-between gap-4">
+					<DialogTitle className="text-ink-muted text-sm">{title}</DialogTitle>
+					<DialogClose
+						aria-label="Close"
+						className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-raised text-ink"
+					>
+						<X aria-hidden className="size-4" />
+					</DialogClose>
+				</div>
+				{/* biome-ignore lint/performance/noImgElement: remote screenshots have no known size to pass next/image */}
+				<img
+					alt={alt}
+					className="block h-auto max-w-full rounded-2xl border border-border"
+					src={src}
+				/>
+			</DialogContent>
+		</Dialog>
+	);
+}

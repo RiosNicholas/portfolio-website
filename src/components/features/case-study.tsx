@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import Image from "next/image";
+import { CaseStudyPreview } from "~/components/features/case-study-preview";
 import { Reveal } from "~/components/ui/reveal";
 import { formatDateRange } from "~/lib/dates";
 import type { CaseStudy as CaseStudyData } from "../../../generated/prisma";
@@ -14,18 +14,6 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
 			id={study.id}
 		>
 			<Reveal className="rounded-3xl bg-surface p-card">
-				{study.previewImageUrl && (
-					<div className="relative -mx-card -mt-card mb-card h-18 overflow-hidden rounded-t-3xl bg-surface-raised md:h-30">
-						<Image
-							alt={study.previewImageAlt || `Screenshot of ${study.title}`}
-							className="object-cover object-top"
-							fill
-							sizes="(min-width: 1024px) 75vw, 100vw"
-							src={study.previewImageUrl}
-							unoptimized={!study.previewImageUrl.startsWith("/")}
-						/>
-					</div>
-				)}
 				<div className="flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between md:gap-8">
 					<h2
 						className="m-0 font-semibold text-xl md:text-2xl"
@@ -81,6 +69,15 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
 						</li>
 					))}
 				</ul>
+				{study.previewImageUrl && (
+					<div className="mt-4">
+						<CaseStudyPreview
+							alt={study.previewImageAlt || `Screenshot of ${study.title}`}
+							src={study.previewImageUrl}
+							title={study.title}
+						/>
+					</div>
+				)}
 			</Reveal>
 		</article>
 	);
