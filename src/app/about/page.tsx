@@ -28,11 +28,16 @@ export async function generateMetadata(): Promise<Metadata> {
 	};
 }
 
-export default function AboutPage() {
+export default async function AboutPage({
+	searchParams,
+}: {
+	searchParams: Promise<{ resume?: string }>;
+}) {
+	const { resume } = await searchParams;
 	return (
 		<main id="main-content">
 			<JsonLd data={profilePageJsonLd} />
-			<AboutHero />
+			<AboutHero openResume={resume === "1"} />
 			<AboutBio />
 			<ContactCta />
 		</main>

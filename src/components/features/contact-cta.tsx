@@ -42,7 +42,7 @@ export async function ContactCta() {
 							Email me
 						</ButtonLink>
 					</div>
-					<a className={cn(textLinkClass, "text-base")} href="/resume">
+					<a className={cn(textLinkClass, "text-base")} href="/about?resume=1">
 						View full resume
 					</a>
 				</Reveal>

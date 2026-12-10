@@ -1,13 +1,13 @@
+import { ResumeDialog } from "~/components/features/resume-dialog";
 import {
 	HeroField,
 	pageHeroClass,
 	RisingWords,
 } from "~/components/layout/hero-field";
-import { ButtonLink } from "~/components/ui/button-link";
 import { Reveal } from "~/components/ui/reveal";
 import { getProfile } from "~/server/data/profile";
 
-export async function AboutHero() {
+export async function AboutHero({ openResume }: { openResume: boolean }) {
 	const profile = await getProfile();
 	return (
 		<HeroField className={pageHeroClass} labelledBy="about-title">
@@ -26,9 +26,7 @@ export async function AboutHero() {
 					{profile.intro}
 				</Reveal>
 				<Reveal className="md:col-span-4 md:flex md:justify-end" delay={0.4}>
-					<ButtonLink href="/resume" variant="pop">
-						View full resume
-					</ButtonLink>
+					<ResumeDialog openResume={openResume} />
 				</Reveal>
 			</div>
 		</HeroField>
