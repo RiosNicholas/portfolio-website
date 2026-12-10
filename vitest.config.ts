@@ -10,5 +10,7 @@ export default defineConfig({
 		clearMocks: true,
 		include: ["src/**/*.test.ts"],
 		env: { SKIP_ENV_VALIDATION: "1" },
+		// next-auth imports "next/server" without an extension, which only a bundler resolves.
+		server: { deps: { inline: ["next-auth"] } },
 	},
 });

@@ -37,6 +37,10 @@ export function LoginForm({ returnUrl }: LoginFormProps) {
 			// NextAuth returns HTTP 200 with `ok: true` even on a wrong
 			// password when `redirect: false` is used - `error` is the only
 			// reliable failure signal here, never `ok`.
+			if (result?.code === "rate_limited") {
+				setError("Too many attempts. Try again in 15 minutes.");
+				return;
+			}
 			if (!result || result.error) {
 				setError("Invalid username or password.");
 				return;

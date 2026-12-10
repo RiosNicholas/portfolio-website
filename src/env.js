@@ -22,6 +22,8 @@ export const env = createEnv({
 				/^scrypt:[0-9a-f]{32}:[0-9a-f]{128}$/,
 				'must be "scrypt:<32 hex salt>:<128 hex key>" - generate with `npm run auth:hash`',
 			),
+		// Bump and redeploy to sign out every admin session.
+		ADMIN_SESSION_EPOCH: z.string().optional(),
 		DATABASE_URL: z.string().url(),
 		// Direct (non-pooled) connection, used only by `prisma migrate`. Can be
 		// the same value as DATABASE_URL for local dev.
@@ -50,6 +52,7 @@ export const env = createEnv({
 		AUTH_SECRET: process.env.AUTH_SECRET,
 		ADMIN_USERNAME: process.env.ADMIN_USERNAME,
 		ADMIN_PASSWORD_HASH: process.env.ADMIN_PASSWORD_HASH,
+		ADMIN_SESSION_EPOCH: process.env.ADMIN_SESSION_EPOCH,
 		DATABASE_URL: process.env.DATABASE_URL,
 		DIRECT_URL: process.env.DIRECT_URL,
 		BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,

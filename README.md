@@ -126,6 +126,7 @@ are required at build time.
 | `AUTH_SECRET` | A random string from `openssl rand -base64 32` |
 | `ADMIN_USERNAME` | The admin username |
 | `ADMIN_PASSWORD_HASH` | Output of `npm run auth:hash`, for a password that differs from your local one |
+| `ADMIN_SESSION_EPOCH` | Optional. Change the value and redeploy to sign out every admin session |
 
 The integration sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for you. Map
 `DIRECT_URL` to the unpooled value by hand, as shown above. Migrations use
