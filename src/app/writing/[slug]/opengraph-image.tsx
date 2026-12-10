@@ -5,13 +5,8 @@ import { getArticleBySlug } from "~/server/data/writing";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export async function generateImageMetadata({ params }: Props) {
-	const { slug } = await params;
-	const article = await getArticleBySlug(slug);
-	return [
-		{ id: slug, alt: article?.title ?? "Nicholas Rios", size, contentType },
-	];
-}
+export { contentType, size };
+export const alt = "An article by Nicholas Rios";
 
 export default async function ArticleOpengraphImage({ params }: Props) {
 	const { slug } = await params;

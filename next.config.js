@@ -13,6 +13,8 @@ const config = {
 		// 31 days, so optimized images aren't re-transformed often (Hobby caps transformations).
 		minimumCacheTTL: 2678400,
 	},
+	// Article Share cards render on request, so ship the card fonts with them.
+	outputFileTracingIncludes: { "/writing/**": ["./src/app/fonts/*.ttf"] },
 	// The Work page became Projects; keep old links and /work#<id> anchors alive.
 	async redirects() {
 		return [{ source: "/work", destination: "/projects", permanent: true }];
