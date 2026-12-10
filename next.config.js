@@ -19,8 +19,12 @@ const config = {
 	async redirects() {
 		return [
 			{ source: "/work", destination: "/projects", permanent: true },
-			// Not permanent: browsers cache 308s, and this target carries UI state.
-			{ source: "/resume", destination: "/about?resume=1", permanent: false },
+			// Not permanent: browsers cache 308s, so the target could not change later.
+			{
+				source: "/resume",
+				destination: "/nicholas-rios-resume.pdf",
+				permanent: false,
+			},
 		];
 	},
 	// Friendly save name for the resume; the URL stays lowercase and hyphenated.
@@ -49,7 +53,7 @@ const config = {
 						key: "Content-Disposition",
 						value: 'inline; filename="Nicholas_Rios_Resume.pdf"',
 					},
-					// The About dialog frames this PDF, so only this site may embed it.
+					// Only this site may embed the PDF.
 					{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
 					{ key: "X-Frame-Options", value: "SAMEORIGIN" },
 				],

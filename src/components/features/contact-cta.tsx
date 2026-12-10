@@ -1,6 +1,10 @@
 import { LinkedInLogoIcon } from "@radix-ui/react-icons";
 
-import { ButtonLink, textLinkClass } from "~/components/ui/button-link";
+import {
+	ButtonLink,
+	newTabHint,
+	textLinkClass,
+} from "~/components/ui/button-link";
 import { Reveal } from "~/components/ui/reveal";
 import { contactEmail, profileLinks } from "~/lib/site-links";
 import { cn } from "~/lib/utils";
@@ -42,8 +46,14 @@ export async function ContactCta() {
 							Email me
 						</ButtonLink>
 					</div>
-					<a className={cn(textLinkClass, "text-base")} href="/about?resume=1">
+					<a
+						className={cn(textLinkClass, "text-base")}
+						href={profileLinks.resume}
+						rel="noopener noreferrer"
+						target="_blank"
+					>
 						View full resume
+						<span className="sr-only">{newTabHint}</span>
 					</a>
 				</Reveal>
 			</div>
