@@ -33,7 +33,7 @@ This is a **T3 Stack** portfolio site (Next.js 15 App Router, React 19, tRPC 11,
 
 ### Routing & Pages
 
-Pages live in `src/app/` and follow Next.js App Router conventions. Public routes: `/`, `/about`, `/projects` (`/work` redirects there), `/writing`, `/writing/[slug]`. The resume opens as a dialog on `/about` (`/resume` redirects there). Admin: `/admin/**` (gated) and `/auth/login`.
+Pages live in `src/app/` and follow Next.js App Router conventions. Public routes: `/`, `/about`, `/projects` (`/work` redirects there), `/writing`, `/writing/[slug]`. `/resume` redirects to the PDF, which opens in a new tab. Admin: `/admin/**` (gated) and `/auth/login`.
 
 ### Component Hierarchy
 

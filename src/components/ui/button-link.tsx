@@ -56,6 +56,7 @@ export function ButtonLink({
 	size,
 }: ButtonLinkProps) {
 	const classes = cn(buttonVariants({ variant, size }), className);
+	const hint = external ? " (opens in a new tab)" : "";
 	const arrow = external && size !== "icon" && (
 		<ArrowUpRight
 			aria-hidden
@@ -66,13 +67,14 @@ export function ButtonLink({
 	if (external || download || href.startsWith("mailto:")) {
 		return (
 			<a
-				aria-label={label}
+				aria-label={label && `${label}${hint}`}
 				className={classes}
 				download={download}
 				href={href}
 				{...(external ? { rel: "noopener noreferrer", target: "_blank" } : {})}
 			>
 				{children}
+				{hint && <span className="sr-only">{hint}</span>}
 				{arrow}
 			</a>
 		);

@@ -42,8 +42,14 @@ export async function ContactCta() {
 							Email me
 						</ButtonLink>
 					</div>
-					<a className={cn(textLinkClass, "text-base")} href="/about?resume=1">
+					<a
+						className={cn(textLinkClass, "text-base")}
+						href={profileLinks.resume}
+						rel="noopener noreferrer"
+						target="_blank"
+					>
 						View full resume
+						<span className="sr-only"> (opens in a new tab)</span>
 					</a>
 				</Reveal>
 			</div>
