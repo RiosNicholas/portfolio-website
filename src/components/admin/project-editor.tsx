@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import {
 	AdminButton,
+	AdminCheckbox,
 	AdminField,
 	AdminInput,
 	AdminTextarea,
@@ -27,6 +28,7 @@ const blank: CaseStudyData = {
 	endYear: null,
 	endMonth: null,
 	present: false,
+	featured: false,
 	title: "",
 	role: "",
 	organization: null,
@@ -47,6 +49,7 @@ type Form = {
 	title: string;
 	/** Null until the user edits it, so it follows the title. */
 	id: string | null;
+	featured: boolean;
 	role: string;
 	organization: string;
 	context: string;
@@ -65,6 +68,7 @@ function toForm(project: CaseStudyData | null): Form {
 	return {
 		title: base.title,
 		id: project?.id ?? null,
+		featured: base.featured,
 		role: base.role,
 		organization: base.organization ?? "",
 		context: base.context ?? "",
@@ -152,6 +156,7 @@ export function ProjectEditor({
 		highlightValue: form.highlightValue.trim() || null,
 		highlightLabel: form.highlightLabel.trim() || null,
 		description: form.description.trim(),
+		featured: form.featured,
 		url: form.url.trim() || null,
 		previewImageUrl: form.previewImageUrl.trim() || null,
 		previewImageAlt: form.previewImageAlt.trim() || null,
@@ -275,6 +280,11 @@ export function ProjectEditor({
 						value={form.url}
 					/>
 				</AdminField>
+				<AdminCheckbox
+					checked={form.featured}
+					label="Featured on home"
+					onChange={(featured) => set("featured", featured)}
+				/>
 			</AdminGroup>
 
 			<AdminGroup title="Preview image">

@@ -45,6 +45,7 @@ const base = {
 	endYear: null,
 	endMonth: null,
 	present: true,
+	featured: false,
 	title: "Accountabuddy",
 	role: "Solo",
 	description: "A habit app.",
@@ -72,6 +73,13 @@ describe("caseStudy.create Preview image", () => {
 	it("does not fetch when there is no link", async () => {
 		await caller.create({ ...base, url: null });
 		expect(fetchPreviewImage).not.toHaveBeenCalled();
+	});
+});
+
+describe("caseStudy.create featured", () => {
+	it("saves the featured flag", async () => {
+		await caller.create({ ...base, url: null, featured: true });
+		expect(create.mock.lastCall?.[0].data).toMatchObject({ featured: true });
 	});
 });
 

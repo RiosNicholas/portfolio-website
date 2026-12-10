@@ -6,3 +6,14 @@ export const getCaseStudies = unstable_cache(
 	["case-studies:all:v5"],
 	{ tags: ["case-studies"] },
 );
+
+export const getFeaturedCaseStudies = unstable_cache(
+	() =>
+		db.caseStudy.findMany({
+			where: { featured: true },
+			orderBy: { sortOrder: "asc" },
+			take: 2, // the home page shows at most two
+		}),
+	["case-studies:featured:v1"],
+	{ tags: ["case-studies"] },
+);
