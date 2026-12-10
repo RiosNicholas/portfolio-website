@@ -51,3 +51,6 @@ yarn-error.log*
 # agent pipeline handoff docs (scratch working state, not source)
 /agentWork/
 .prisma/
+
+# Vale tree-sitter grammars, fetched by vale sync
+/.vale/styles/config/
