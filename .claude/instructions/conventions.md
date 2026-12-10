@@ -3,11 +3,11 @@
 ## Formatting & linting
 
 Biome is the only formatter/linter - never suggest ESLint or Prettier
-config. Run `npm run check:write` before considering work done; don't
+config. Run `npm run lint:fix` before considering work done; don't
 hand-format around what Biome would rewrite.
 
 Tailwind classes inside `cn()`, `clsx()`, and `cva()` calls must be in the
-order Biome's `useSortedClasses` rule expects - let `check:write` sort them
+order Biome's `useSortedClasses` rule expects - let `lint:fix` sort them
 rather than hand-ordering.
 
 ## Components

@@ -7,9 +7,9 @@
 # - Docker Desktop for Windows - https://docs.docker.com/docker-for-windows/install/
 # - Podman Desktop - https://podman.io/getting-started/installation
 # 3. Open WSL - `wsl`
-# 4. Run this script - `./start-database.sh`
+# 4. Run this script - `npm run db:start`
 
-# On Linux and macOS you can run this script directly - `./start-database.sh`
+# On Linux and macOS you can run this script directly - `npm run db:start`
 
 # import env variables from .env
 set -a

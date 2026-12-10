@@ -47,13 +47,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run check
       - run: curl -sSL https://github.com/errata-ai/vale/releases/download/v3.29.0/vale_3.29.0_Linux_64-bit.tar.gz | sudo tar -xz -C /usr/local/bin vale
-      - run: npm run lint:prose
-      - run: npm run typecheck
-      - run: npm test
-      - run: npx prisma migrate deploy
-      - run: npx prisma db seed
+      - run: npm run verify
+      - run: npm run db:migrate:deploy
+      - run: npm run db:seed
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

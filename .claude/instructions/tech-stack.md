@@ -19,7 +19,7 @@ Tailwind v4 for styling.
   (requires an authenticated session) and `adminProcedure` (requires the
   admin identity; used by every content mutation).
 - **Prisma 6** - schema-first ORM. `npm run db:push` for dev schema sync,
-  `npm run db:generate` (`prisma migrate dev`) for migrations,
+  `npm run db:migrate:dev` for migrations,
   `npm run db:studio` for the GUI.
 - **@t3-oss/env-nextjs** - env vars are validated at build time in
   `env.js`. Adding a new env var means updating `env.js`, not just
@@ -81,23 +81,23 @@ Tailwind v4 for styling.
 ## Tooling
 
 - **Biome** (`@biomejs/biome`) does both linting and formatting - not
-  ESLint/Prettier. `npm run check` / `npm run check:write`. Its
+  ESLint/Prettier. `npm run lint` / `npm run lint:fix`. Its
   `useSortedClasses` rule enforces Tailwind class ordering inside `cn()`,
   `clsx()`, and `cva()` calls specifically.
 - **npm** as package manager (`packageManager: npm@10.8.0` in
   `package.json`), no yarn/pnpm lockfiles.
-- No test runner is configured. Verification is typecheck + lint + build
-  + manual exercise of the feature, not a test suite.
+- **Vitest** for unit tests, **Playwright** for e2e. `npm run verify` runs
+  lint, typecheck and unit tests.
 
 ## Commands
 
 ```bash
 npm run dev          # Next.js + Turbo dev server
 npm run build         # production build
-npm run check         # Biome lint/format check
-npm run check:write   # Biome auto-fix
+npm run lint          # Biome + Vale
+npm run lint:fix      # Biome auto-fix
 npm run typecheck     # tsc --noEmit
 npm run db:push       # push Prisma schema to DB
-npm run db:generate   # run Prisma migrations in dev
+npm run db:migrate:dev # create and apply a migration
 npm run db:studio     # Prisma Studio GUI
 ```
