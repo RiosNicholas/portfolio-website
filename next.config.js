@@ -10,6 +10,8 @@ const config = {
 	// render unoptimized instead of opening the resizer to every host (#63).
 	images: {
 		remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com" }],
+		// 31 days, so optimized images aren't re-transformed often (Hobby caps transformations).
+		minimumCacheTTL: 2678400,
 	},
 	// The Work page became Projects; keep old links and /work#<id> anchors alive.
 	async redirects() {
