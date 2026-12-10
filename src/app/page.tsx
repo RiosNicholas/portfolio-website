@@ -1,10 +1,12 @@
 import { BentoGrid } from "~/components/features/bento-grid";
 import { ContactCta } from "~/components/features/contact-cta";
 import { Endorsements } from "~/components/features/endorsements";
+import { FeaturedWork } from "~/components/features/featured-work";
 import { HeroSection } from "~/components/features/hero-section";
 import { JsonLd } from "~/components/layout/json-ld";
 import { Reveal } from "~/components/ui/reveal";
 import { websiteJsonLd } from "~/lib/structured-data";
+import { getFeaturedCaseStudies } from "~/server/data/case-studies";
 import { getYearsOfExperience } from "~/server/data/cv-entries";
 import { getPublishedEndorsements } from "~/server/data/endorsements";
 import { getPublishedLanguages } from "~/server/data/languages";
@@ -12,7 +14,7 @@ import { getProfile } from "~/server/data/profile";
 import { getSkillsByKind } from "~/server/data/skills";
 
 export default async function HomePage() {
-	const [skills, tools, endorsements, languages, profile, years] =
+	const [skills, tools, endorsements, languages, profile, years, featured] =
 		await Promise.all([
 			getSkillsByKind("SKILL"),
 			getSkillsByKind("TOOL"),
@@ -20,6 +22,7 @@ export default async function HomePage() {
 			getPublishedLanguages(),
 			getProfile(),
 			getYearsOfExperience(),
+			getFeaturedCaseStudies(),
 		]);
 
 	return (
@@ -43,6 +46,8 @@ export default async function HomePage() {
 					years={years}
 				/>
 			</section>
+
+			<FeaturedWork studies={featured} />
 
 			<Endorsements endorsements={endorsements} />
 			<ContactCta />

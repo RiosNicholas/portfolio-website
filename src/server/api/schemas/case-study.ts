@@ -15,6 +15,7 @@ export const caseStudyInput = z.object({
 	highlightValue: z.string().nullish(),
 	highlightLabel: z.string().nullish(),
 	description: z.string().min(1),
+	featured: z.boolean(),
 	url: z
 		.string()
 		.trim()

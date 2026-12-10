@@ -45,6 +45,7 @@ export const getPageUpdatedAt = unstable_cache(
 				at(skills),
 				at(languages),
 				at(endorsements),
+				at(cases),
 			]),
 			about: latestDate([at(profile), at(cvEntries)]),
 			projects: latestDate([at(profile), at(cases)]),

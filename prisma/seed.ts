@@ -63,6 +63,7 @@ type SeedCaseStudy = {
 	tags: string[];
 	highlightValue?: string;
 	highlightLabel?: string;
+	featured?: boolean;
 };
 
 const cases: SeedCaseStudy[] = [
@@ -74,6 +75,7 @@ const cases: SeedCaseStudy[] = [
 		context: "Capstone",
 		url: "https://accountabuddy-peach.vercel.app",
 		previewImageUrl: "/projects/accountabuddy.png",
+		featured: true,
 		description:
 			"Accountability app pairing you with exactly one other person - not a feed, not a streak machine. You set a thing, they set a thing, the app handles nudges. Designed, built, shipped in 8 weeks.",
 		tags: [

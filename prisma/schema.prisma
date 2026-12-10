@@ -46,6 +46,7 @@ model CaseStudy {
   endYear         Int?
   endMonth        Int?
   present         Boolean  @default(false)
+  featured        Boolean  @default(false)
   title           String
   role            String
   organization    String?

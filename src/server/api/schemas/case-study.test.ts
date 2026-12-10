@@ -9,6 +9,7 @@ const base = {
 	endYear: null,
 	endMonth: null,
 	present: true,
+	featured: false,
 	title: "Accountabuddy",
 	role: "Designer",
 	description: "A habit app.",
