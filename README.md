@@ -59,7 +59,7 @@ hashed. `npm run dev` and `npm run build` check every variable in `src/env.js`.
 | `npm run build` | Production build. Needs all required env vars |
 | `npm start` | Serve the build. Needs `AUTH_TRUST_HOST=true` or sign-in fails |
 | `npm run preview` | Build, then serve the build |
-| `npm run lint` | Run `lint:code` (Biome) and `lint:prose` (Vale). `lint:fix` fixes code issues |
+| `npm run lint` | Run `lint:code` (Biome) and `lint:prose` (Vale). `lint:fix` fixes code issues. Run `vale sync` once after installing Vale |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest unit tests. See Testing for e2e |
 | `npm run verify` | Lint, typecheck, and unit tests. The same checks CI runs first |
