@@ -1,0 +1,17 @@
+extends: existence
+message: "'%s' is a buzzword. Say what it does instead."
+level: warning
+ignorecase: true
+tokens:
+  - '\bleverag(e|es|ed|ing)\b'
+  - '\bsynerg(y|ies|istic)\b'
+  - '\butiliz(e|es|ed|ing)\b'
+  - '\bseamless(ly)?\b'
+  - '\brobust\b'
+  - '\bcutting-edge\b'
+  - '\bbest-in-class\b'
+  - '\bgame-changer\b'
+  - '\bworld-class\b'
+  - '\bempower(s|ed|ing)?\b'
+  - '\brevolutioniz(e|es|ed|ing)\b'
+  - '\bdelve[sd]?\b'

@@ -35,7 +35,7 @@ interface MarqueeProps extends ComponentPropsWithoutRef<"div"> {
 	vertical?: boolean;
 	/**
 	 * Number of times to repeat the content. Must satisfy
-	 * `(repeat − 1) × copySize ≥ containerSize` for a seamless loop, or, if
+	 * `(repeat − 1) × copySize ≥ containerSize` for a continuous loop, or, if
 	 * `draggable` is set, the tighter `(repeat − 2) × copySize ≥
 	 * containerSize` - a drag offset can shift the track by up to one full
 	 * copy in either direction before the modulo wrap kicks in.
@@ -157,7 +157,7 @@ export function Marquee({
 		}
 	}
 
-	// Duplicated copies exist only to make the animated loop seamless - in
+	// Duplicated copies exist only to make the animated loop continuous - in
 	// the scrollable (disabled) state, render exactly one copy so a screen
 	// reader (and a scrolling user) doesn't encounter the same content twice.
 	const repeatCount = enabled ? repeat : 1;
