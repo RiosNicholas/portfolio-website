@@ -390,7 +390,7 @@ const recommenders: SeedRecommender[] = [
 		company: "JPMorganChase",
 		linkedinUrl: "https://www.linkedin.com/in/matthew-baker-a339063/",
 		quote:
-			"Nicholas is a super smart software engineer — he was able to land a position with our front-end architecture group very early in his career, not an easy feat. Nick has a strong work ethic and is passionate about technology. He's also a really nice guy, easy to get along with. Nicholas is one of the rare people who is both highly technical but also aesthetically / design oriented. He was a strong member of our architecture team at JPMorgan Chase.",
+			"Nicholas is a super smart software engineer - he was able to land a position with our front-end architecture group very early in his career, not an easy feat. Nick has a strong work ethic and is passionate about technology. He's also a really nice guy, easy to get along with. Nicholas is one of the rare people who is both highly technical but also aesthetically / design oriented. He was a strong member of our architecture team at JPMorgan Chase.",
 	},
 	{
 		name: "Steven Tejeda",

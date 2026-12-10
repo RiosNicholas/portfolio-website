@@ -1,0 +1,6 @@
+extends: existence
+message: "Don't use em dashes. Use ' - ', a comma, or a new sentence."
+level: error
+nonword: true
+tokens:
+  - '—'

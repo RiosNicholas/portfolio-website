@@ -15,6 +15,7 @@
 		"db:push": "prisma db push",
 		"db:studio": "prisma studio",
 		"dev": "next dev --turbo",
+		"lint:prose": "vale README.md CLAUDE.md DESIGN.md GLOSSARY.md docs src scripts prisma/seed.ts e2e",
 		"postinstall": "prisma generate",
 		"preview": "next build && next start",
 		"start": "next start",
