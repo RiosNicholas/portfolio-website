@@ -35,12 +35,12 @@ export function CaseStudyPreview({
 						src={src}
 						unoptimized={!src.startsWith("/")}
 					/>
-					<span className="absolute top-3 right-3 rounded-full bg-ground/80 p-2 text-ink">
+					<span className="absolute right-3 bottom-3 rounded-full border border-border bg-surface p-2 text-ink">
 						<Maximize2 aria-hidden className="size-4" />
 					</span>
 				</button>
 			</DialogTrigger>
-			<DialogContent>
+			<DialogContent className="max-w-[min(90vw,64rem)]">
 				<div className="mb-3 flex items-center justify-between gap-4">
 					<DialogTitle className="text-ink-muted text-sm">{title}</DialogTitle>
 					<DialogClose
