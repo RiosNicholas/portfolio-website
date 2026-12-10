@@ -69,7 +69,7 @@ Assume 5 Preview images on `/projects`, a few Blob overrides and low traffic (a 
    ],
    ```
    Alternatively, resize overrides to WebP at upload (`putImage()` costs 1 transformation per write, then serving it uses no Image Optimization) and render them `unoptimized` too. ([image optimization from the CLI](https://vercel.com/docs/image-optimization#image-optimization-from-the-cli))
-3. **Set `minimumCacheTTL: 2678400` (31 days)**. Vercel recommends this for images that change less than monthly ([managing costs](https://vercel.com/docs/image-optimization/managing-image-optimization-costs)). Upload a new override under a new pathname (the SDK's random suffix does this) so the change shows up without waiting out the TTL.
+3. **Set `minimumCacheTTL: 2678400` (31 days)**. Vercel recommends this for images that change less than monthly ([managing costs](https://vercel.com/docs/image-optimization/managing-image-optimization-costs)). Upload a new override under a new pathname so the change shows up without waiting out the TTL. Pass `addRandomSuffix: true` to `put()`: it defaults to `false`, and reusing a pathname throws unless `allowOverwrite` is set ([Blob SDK `put()`](https://vercel.com/docs/vercel-blob/using-blob-sdk)).
 4. **Keep `formats` at the default `['image/webp']`**. Adding AVIF doubles transformations.
 5. **Use a public Blob store and client uploads** from admin. Public URLs work with `next/image` and with a plain `<img>`. Client uploads avoid Fast Data Transfer on the upload.
 6. Optional: a `qualities` allowlist (for example `[75]`, available since Next.js 14.2.23) stops arbitrary `q` values from creating extra cache keys.
