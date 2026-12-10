@@ -1,22 +1,25 @@
 import type { MetadataRoute } from "next";
 
-import { navLinks, siteUrl } from "~/lib/site-links";
+import { siteUrl } from "~/lib/site-links";
+import { getPageUpdatedAt } from "~/server/data/page-dates";
 import { getPublishedArticleSlugs } from "~/server/data/writing";
 
 /**
- * Nav pages come from `navLinks` plus `/resume`, which is linked from the site
- * but kept out of the nav. Published articles come from the database.
+ * Resume has no database content, so it gets no `lastModified`. A missing
+ * date is more honest than a generation time.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-	const articles = await getPublishedArticleSlugs();
+	const [pages, articles] = await Promise.all([
+		getPageUpdatedAt(),
+		getPublishedArticleSlugs(),
+	]);
 
 	return [
-		...[...navLinks, { href: "/resume" }].map(({ href }) => ({
-			url: `${siteUrl}${href}`,
-			lastModified: new Date(),
-			changeFrequency: "monthly" as const,
-			priority: href === "/" ? 1 : 0.8,
-		})),
+		{ url: `${siteUrl}/`, lastModified: pages.home },
+		{ url: `${siteUrl}/about`, lastModified: pages.about },
+		{ url: `${siteUrl}/projects`, lastModified: pages.projects },
+		{ url: `${siteUrl}/writing`, lastModified: pages.writing },
+		{ url: `${siteUrl}/resume` },
 		...articles.map(({ slug, updatedAt }) => ({
 			url: `${siteUrl}/writing/${slug}`,
 			lastModified: new Date(updatedAt),

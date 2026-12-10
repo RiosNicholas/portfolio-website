@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { AboutBio } from "~/components/features/about-bio";
 import { AboutHero } from "~/components/features/about-hero";
 import { ContactCta } from "~/components/features/contact-cta";
+import { JsonLd } from "~/components/layout/json-ld";
+import { profilePageJsonLd } from "~/lib/structured-data";
 import { getYearsOfExperience } from "~/server/data/cv-entries";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,6 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function AboutPage() {
 	return (
 		<main id="main-content">
+			<JsonLd data={profilePageJsonLd} />
 			<AboutHero />
 			<AboutBio />
 			<ContactCta />

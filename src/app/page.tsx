@@ -2,7 +2,9 @@ import { BentoGrid } from "~/components/features/bento-grid";
 import { ContactCta } from "~/components/features/contact-cta";
 import { Endorsements } from "~/components/features/endorsements";
 import { HeroSection } from "~/components/features/hero-section";
+import { JsonLd } from "~/components/layout/json-ld";
 import { Reveal } from "~/components/ui/reveal";
+import { websiteJsonLd } from "~/lib/structured-data";
 import { getYearsOfExperience } from "~/server/data/cv-entries";
 import { getPublishedEndorsements } from "~/server/data/endorsements";
 import { getPublishedLanguages } from "~/server/data/languages";
@@ -22,6 +24,7 @@ export default async function HomePage() {
 
 	return (
 		<main id="main-content">
+			<JsonLd data={websiteJsonLd} />
 			<HeroSection />
 
 			<section aria-labelledby="at-a-glance" className="shell pt-section">
