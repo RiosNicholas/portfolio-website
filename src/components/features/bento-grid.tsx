@@ -1,10 +1,12 @@
 "use client";
 
 import type { Marker } from "cobe";
+import { Fragment } from "react";
 import { Globe } from "~/components/ui/globe";
 import { Marquee } from "~/components/ui/marquee";
 import { NumberTicker } from "~/components/ui/number-ticker";
 import { Reveal } from "~/components/ui/reveal";
+import { groupSkills } from "~/lib/skill-groups";
 import { useAnimationsEnabled } from "~/lib/use-animations-enabled";
 import { cn } from "~/lib/utils";
 import type { Language, Profile, Skill } from "../../../generated/prisma";
@@ -25,10 +27,6 @@ function CellLabel({ children }: { children: React.ReactNode }) {
 			{children}
 		</div>
 	);
-}
-
-function CellSub({ children }: { children: React.ReactNode }) {
-	return <div className="text-base text-ink-muted">{children}</div>;
 }
 
 function YearsCell({ years }: { years: string }) {
@@ -58,9 +56,8 @@ function SkillsCell({ skills }: { skills: Skill[] }) {
 				"col-span-2 justify-start p-0 md:col-span-4 md:row-span-2 md:p-0 lg:col-span-3 lg:row-span-3",
 			)}
 		>
-			<div className="flex items-baseline justify-between px-4 pt-4 pb-2 md:px-6 md:pt-6">
+			<div className="px-4 pt-4 pb-2 md:px-6 md:pt-6">
 				<CellLabel>Skills</CellLabel>
-				<span className="text-base text-ink-muted">{skills.length} / ∞</span>
 			</div>
 			<Marquee
 				aria-label="Skills"
@@ -74,13 +71,22 @@ function SkillsCell({ skills }: { skills: Skill[] }) {
 				repeat={2}
 				vertical
 			>
-				{skills.map((skill) => (
-					<div
-						className="flex items-center gap-3 whitespace-nowrap px-4 py-1 font-semibold text-ink text-xl tracking-tight md:px-6 md:text-2xl"
-						key={skill.id}
-					>
-						{skill.label}
-					</div>
+				{groupSkills(skills).map(({ heading, skills: group }) => (
+					<Fragment key={heading ?? "other"}>
+						{heading && (
+							<div className="px-4 pt-3 pb-1 font-semibold text-brand text-sm uppercase tracking-wide md:px-6">
+								{heading}
+							</div>
+						)}
+						{group.map((skill) => (
+							<div
+								className="flex items-center gap-3 px-4 py-1 font-semibold text-ink text-xl tracking-tight md:px-6 md:text-2xl"
+								key={skill.id}
+							>
+								{skill.label}
+							</div>
+						))}
+					</Fragment>
 				))}
 			</Marquee>
 		</div>
@@ -127,7 +133,7 @@ export function BentoGrid({
 }) {
 	return (
 		// Grid layout reference - the source order below (Based, Experience,
-		// Status, Skills, Favorite tools, Currently, Languages) satisfies BOTH
+		// Status, Skills, Favorite tools and gear, Currently, Languages) satisfies BOTH
 		// row maps via CSS Grid auto-placement. Do not reorder these children,
 		// and every row must total 6 columns at both breakpoints.
 		//
@@ -144,7 +150,7 @@ export function BentoGrid({
 		//
 		// lg (≥1024px):
 		//   row1  [Based 2      ][Experience 2 ][Status 2     ]
-		//   row2  [Skills 3,    ][Favorite tools 3            ]
+		//   row2  [Skills 3,    ][Favorite tools and gear 3   ]
 		//   row3  [ row-span-3  ][Currently 3                 ]
 		//   row4  [ ...         ][Languages 3                 ]
 		<Reveal className="mt-8 grid auto-rows-min grid-cols-2 gap-3 md:mt-10 md:auto-rows-[minmax(9rem,auto)] md:grid-cols-6">
@@ -208,7 +214,7 @@ export function BentoGrid({
 					"col-span-2 md:row-span-2 lg:col-span-3 lg:row-span-1",
 				)}
 			>
-				<CellLabel>Favorite tools</CellLabel>
+				<CellLabel>Favorite tools and gear</CellLabel>
 				<div className="my-4 flex flex-wrap gap-1.5">
 					{tools.map((tool) => (
 						<span
@@ -219,7 +225,6 @@ export function BentoGrid({
 						</span>
 					))}
 				</div>
-				<CellSub>Updated August 2026</CellSub>
 			</div>
 
 			{/* Now */}

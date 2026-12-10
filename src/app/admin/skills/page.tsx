@@ -19,25 +19,30 @@ import {
 } from "~/components/admin/admin-ui";
 import { AdminEditor, AdminGroup } from "~/components/admin/editor";
 import { SortableList, SortableRow } from "~/components/admin/sortable-list";
+import { SKILL_GROUP_HEADINGS } from "~/lib/skill-groups";
 import { api } from "~/trpc/react";
 
 type SkillKind = "SKILL" | "TOOL";
+type SkillGroup = "FRONTEND" | "AI" | "BACKEND" | "PLATFORM";
 
 type SkillRow = {
 	id: string;
 	kind: SkillKind;
 	label: string;
+	group: SkillGroup | null;
 	sortOrder: number;
 };
 
 type FormState = {
 	kind: SkillKind;
 	label: string;
+	group: SkillGroup | null;
 };
 
 const emptyForm: FormState = {
 	kind: "SKILL",
 	label: "",
+	group: null,
 };
 
 export default function AdminSkillsPage() {
@@ -163,7 +168,7 @@ function SkillEditor({
 }) {
 	const utils = api.useUtils();
 	const [initial] = useState<FormState>(
-		row ? { kind: row.kind, label: row.label } : emptyForm,
+		row ? { kind: row.kind, label: row.label, group: row.group } : emptyForm,
 	);
 	const [form, setForm] = useState(initial);
 	const [error, setError] = useState<string | null>(null);
@@ -186,6 +191,7 @@ function SkillEditor({
 		const payload = {
 			kind: form.kind,
 			label: form.label.trim(),
+			group: form.kind === "SKILL" ? form.group : null,
 		};
 		if (!payload.label) {
 			setError("Add a name.");
@@ -229,6 +235,29 @@ function SkillEditor({
 						<option value="TOOL">Tool</option>
 					</AdminSelect>
 				</AdminField>
+				{form.kind === "SKILL" && (
+					<AdminField htmlFor="group" label="Group">
+						<AdminSelect
+							id="group"
+							onChange={(e) =>
+								setForm((f) => ({
+									...f,
+									group: (e.target.value || null) as SkillGroup | null,
+								}))
+							}
+							value={form.group ?? ""}
+						>
+							<option value="">Ungrouped</option>
+							{(Object.keys(SKILL_GROUP_HEADINGS) as SkillGroup[]).map(
+								(group) => (
+									<option key={group} value={group}>
+										{SKILL_GROUP_HEADINGS[group]}
+									</option>
+								),
+							)}
+						</AdminSelect>
+					</AdminField>
+				)}
 				<AdminField htmlFor="label" label="Name">
 					<AdminInput
 						id="label"
