@@ -13,6 +13,7 @@ import { AdminDateRange } from "~/components/admin/date-range";
 import { AdminEditor, AdminGroup } from "~/components/admin/editor";
 import { AdminTopicTagInput } from "~/components/admin/topic-tag-input";
 import { CaseStudy } from "~/components/features/case-study";
+import { VISIBLE_TAGS } from "~/components/features/case-study-tags";
 import { type DateForm, fromDateForm, toDateForm } from "~/lib/dates";
 import { slugify } from "~/lib/slugify";
 import { caseStudyInput } from "~/server/api/schemas/case-study";
@@ -383,7 +384,12 @@ export function ProjectEditor({
 						value={form.description}
 					/>
 				</AdminField>
-				<AdminField className="sm:col-span-2" htmlFor="tags" label="Tags">
+				<AdminField
+					className="sm:col-span-2"
+					hint={`The first ${VISIBLE_TAGS} show on the card. Drag to reorder.`}
+					htmlFor="tags"
+					label="Tags"
+				>
 					<AdminTopicTagInput
 						id="tags"
 						onChange={(tags) => set("tags", tags)}

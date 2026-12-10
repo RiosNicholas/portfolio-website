@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { CaseStudyPreview } from "~/components/features/case-study-preview";
+import { CaseStudyTags } from "~/components/features/case-study-tags";
 import { Reveal } from "~/components/ui/reveal";
 import { formatDateRange } from "~/lib/dates";
 import type { CaseStudy as CaseStudyData } from "../../../generated/prisma";
@@ -56,19 +57,7 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
 						</p>
 					)}
 				</div>
-				<ul
-					aria-label="Built with"
-					className="mt-4 mb-0 flex list-none flex-wrap gap-2 p-0"
-				>
-					{study.tags.map((tag) => (
-						<li
-							className="rounded-full bg-surface-raised px-3 py-1 font-medium text-ink text-sm"
-							key={tag}
-						>
-							{tag}
-						</li>
-					))}
-				</ul>
+				<CaseStudyTags tags={study.tags} />
 				{study.previewImageUrl && (
 					<div className="mt-4">
 						<CaseStudyPreview

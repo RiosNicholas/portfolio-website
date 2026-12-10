@@ -1,11 +1,27 @@
 "use client";
 
+import {
+	closestCenter,
+	DndContext,
+	MouseSensor,
+	TouchSensor,
+	useSensor,
+	useSensors,
+} from "@dnd-kit/core";
+import {
+	arrayMove,
+	rectSortingStrategy,
+	SortableContext,
+	useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { X } from "lucide-react";
 import { useState } from "react";
 import { AdminInput } from "~/components/admin/admin-ui";
 
 /** One tag at a time with suggestions from existing tags. A tag that matches
- * an existing one case-insensitively takes its casing. */
+ * an existing one case-insensitively takes its casing. Tags reorder by
+ * dragging their label, or with the arrow keys once it has focus. */
 export function AdminTopicTagInput({
 	id,
 	value,
@@ -19,6 +35,13 @@ export function AdminTopicTagInput({
 }) {
 	const [draft, setDraft] = useState("");
 	const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+	const sensors = useSensors(
+		useSensor(MouseSensor),
+		// A touch must hold still briefly before it drags, so the page still scrolls.
+		useSensor(TouchSensor, {
+			activationConstraint: { delay: 250, tolerance: 5 },
+		}),
+	);
 
 	function commit() {
 		const typed = draft.trim();
@@ -30,24 +53,38 @@ export function AdminTopicTagInput({
 	return (
 		<div>
 			{value.length > 0 && (
-				<ul className="m-0 mb-2 flex list-none flex-wrap gap-1.5 p-0">
-					{value.map((tag) => (
-						<li
-							className="inline-flex items-center gap-1 rounded-full bg-surface-hover py-1 pr-1 pl-3 font-medium text-ink text-sm"
-							key={tag}
-						>
-							{tag}
-							<button
-								aria-label={`Remove ${tag}`}
-								className="rounded-full p-1 hover:text-destructive"
-								onClick={() => onChange(value.filter((t) => t !== tag))}
-								type="button"
-							>
-								<X className="size-3" />
-							</button>
-						</li>
-					))}
-				</ul>
+				<DndContext
+					collisionDetection={closestCenter}
+					onDragEnd={({ active, over }) => {
+						if (!over || active.id === over.id) return;
+						onChange(
+							arrayMove(
+								value,
+								value.indexOf(String(active.id)),
+								value.indexOf(String(over.id)),
+							),
+						);
+					}}
+					sensors={sensors}
+				>
+					<SortableContext items={value} strategy={rectSortingStrategy}>
+						<ul className="m-0 mb-2 flex list-none flex-wrap gap-1.5 p-0">
+							{value.map((tag) => (
+								<SortableTag
+									key={tag}
+									onMove={(step) => {
+										const from = value.indexOf(tag);
+										const to = from + step;
+										if (to >= 0 && to < value.length)
+											onChange(arrayMove(value, from, to));
+									}}
+									onRemove={() => onChange(value.filter((t) => t !== tag))}
+									tag={tag}
+								/>
+							))}
+						</ul>
+					</SortableContext>
+				</DndContext>
 			)}
 			<AdminInput
 				id={id}
@@ -71,5 +108,60 @@ export function AdminTopicTagInput({
 					))}
 			</datalist>
 		</div>
+	);
+}
+
+// dnd-kit's keyboard sensor picks targets by geometry, which misplaces pills
+// of different widths across wrapped rows, so arrow keys move one place.
+function SortableTag({
+	tag,
+	onMove,
+	onRemove,
+}: {
+	tag: string;
+	onMove: (step: -1 | 1) => void;
+	onRemove: () => void;
+}) {
+	const {
+		listeners,
+		setActivatorNodeRef,
+		setNodeRef,
+		transform,
+		transition,
+		isDragging,
+	} = useSortable({ id: tag });
+	return (
+		<li
+			className="relative inline-flex items-center gap-1 rounded-full bg-surface-hover py-1 pr-1 pl-3 font-medium text-ink text-sm data-dragging:z-10 data-dragging:shadow-md"
+			data-dragging={isDragging || undefined}
+			ref={setNodeRef}
+			// Translate, not Transform: the rect strategy scales items to the
+			// target's size, which would stretch pills of different widths.
+			style={{ transform: CSS.Translate.toString(transform), transition }}
+		>
+			<button
+				className="cursor-grab touch-manipulation"
+				ref={setActivatorNodeRef}
+				{...listeners}
+				aria-keyshortcuts="ArrowLeft ArrowRight"
+				aria-label={`Reorder ${tag}`}
+				onKeyDown={(e) => {
+					if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+					e.preventDefault();
+					onMove(e.key === "ArrowLeft" ? -1 : 1);
+				}}
+				type="button"
+			>
+				{tag}
+			</button>
+			<button
+				aria-label={`Remove ${tag}`}
+				className="rounded-full p-1 hover:text-destructive"
+				onClick={onRemove}
+				type="button"
+			>
+				<X className="size-3" />
+			</button>
+		</li>
 	);
 }
