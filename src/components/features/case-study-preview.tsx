@@ -24,17 +24,18 @@ export function CaseStudyPreview({
 			<DialogTrigger asChild>
 				<button
 					aria-label={`View full screenshot of ${title}`}
-					className="relative block h-35 w-full cursor-zoom-in overflow-hidden rounded-2xl border border-border md:h-50"
+					className="relative block h-35 w-full cursor-zoom-in overflow-hidden rounded-b-2xl border border-border md:h-50"
 					type="button"
 				>
 					<Image
 						alt={alt}
-						className="mask-[linear-gradient(to_bottom,black_60%,transparent)] object-cover object-top"
+						className="object-cover object-top"
 						fill
 						sizes="(min-width: 1024px) 75vw, 100vw"
 						src={src}
 						unoptimized={!src.startsWith("/")}
 					/>
+					<span className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-surface via-60% via-surface/85 to-transparent" />
 					<span className="absolute right-3 bottom-3 rounded-full border border-border bg-surface p-2 text-ink">
 						<Maximize2 aria-hidden className="size-4" />
 					</span>
