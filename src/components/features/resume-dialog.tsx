@@ -25,7 +25,7 @@ export function ResumeDialog() {
 	useEffect(() => {
 		if (
 			new URLSearchParams(location.search).has("resume") &&
-			matchMedia("(min-width: 768px)").matches
+			matchMedia("(min-width: 768px)").matches // md breakpoint
 		)
 			setOpen(true);
 	}, []);
@@ -43,7 +43,10 @@ export function ResumeDialog() {
 			<Dialog
 				onOpenChange={(next) => {
 					setOpen(next);
-					if (!next) history.replaceState(null, "", location.pathname);
+					if (next) return;
+					const url = new URL(location.href);
+					url.searchParams.delete("resume");
+					history.replaceState(null, "", url);
 				}}
 				open={open}
 			>
@@ -55,7 +58,7 @@ export function ResumeDialog() {
 				>
 					View resume
 				</DialogTrigger>
-				<DialogContent className="flex flex-col gap-card">
+				<DialogContent className="flex h-[85dvh] w-[min(90vw,44rem)] flex-col gap-card">
 					<div className="flex items-center justify-between gap-4">
 						<DialogTitle className="text-ink-muted text-sm">Resume</DialogTitle>
 						<DialogClose
@@ -65,9 +68,9 @@ export function ResumeDialog() {
 							<X aria-hidden className="size-4" />
 						</DialogClose>
 					</div>
-					{/* #view=Fit fits one whole page to the frame. 60dvh keeps the dialog inside its 85vh cap. */}
+					{/* #view=Fit fits one whole page to the frame. */}
 					<iframe
-						className="h-[60dvh] w-[min(90vw,44rem)] rounded-3xl bg-ground"
+						className="min-h-0 w-full flex-1 rounded-3xl bg-ground"
 						src={`${profileLinks.resume}#view=Fit`}
 						title="Resume - Nicholas Rios"
 					/>
