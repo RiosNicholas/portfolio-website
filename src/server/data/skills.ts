@@ -8,6 +8,6 @@ export const getSkillsByKind = unstable_cache(
 			where: { kind },
 			orderBy: { sortOrder: "asc" },
 		}),
-	["skills:by-kind:v2"],
+	["skills:by-kind:v3"],
 	{ tags: ["skills"] },
 );

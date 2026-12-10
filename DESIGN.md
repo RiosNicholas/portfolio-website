@@ -170,7 +170,7 @@ Plain CSS animations are throttled via `:root[data-motion="low"] *` and the
   share one label/value rhythm (muted label on top, value in
   `text-xl md:text-2xl` below). Cells: Based in (with a `cobe` globe peeking off
   the corner), Experience (`NumberTicker`), Status, Skills (vertical
-  marquee), Favorite tools (pill chips on `surface-raised`), Currently,
+  marquee), Favorite tools and gear (pill chips on `surface-raised`), Currently,
   Languages. Skills, tools and languages come from the database, edited via
   `/admin`. On phones it's 2 columns: Based in takes the first row, then
   Experience and Status sit side by side, then one cell per row. The globe

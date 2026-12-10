@@ -296,22 +296,25 @@ const certifications: SeedCvEntry[] = [
 
 // ─── Skills & tools ────────────────────────────────────────────────────────
 
-const skills: { label: string }[] = [
+const skills: {
+	label: string;
+	group?: "FRONTEND" | "AI" | "BACKEND" | "PLATFORM";
+}[] = [
 	// Leads the list per the Aug 2026 skills-reorder task - no existing skill
 	// label matched "UI development" closely enough to rename in place (the
 	// list already led with UI-adjacent skills), so this is a new literal
 	// entry rather than a reordering of the 14 below it. One-field revert via
 	// /admin/skills if a different label was intended.
 	{ label: "UI development" },
-	{ label: "React · Next.js" },
-	{ label: "TypeScript" },
+	{ label: "React · Next.js", group: "FRONTEND" },
+	{ label: "TypeScript", group: "FRONTEND" },
 	{ label: "Design systems" },
 	{ label: "Tailwind · shadcn/ui" },
-	{ label: "Framer Motion" },
+	{ label: "Framer Motion", group: "FRONTEND" },
 	{ label: "Workflow systems" },
 	{ label: "Product tooling" },
 	{ label: "Prompt design" },
-	{ label: "Node · Python" },
+	{ label: "Node · Python", group: "BACKEND" },
 	// Aug 2026 skills-expansion task: "Postgres" split into the data/backend
 	// tooling actually used in this project (Prisma, tRPC, Supabase). SQLite
 	// and Cassandra are real skills but not used in this repo, so per
@@ -319,11 +322,11 @@ const skills: { label: string }[] = [
 	// instead of alongside Prisma/tRPC/Postgres, keeping them visually
 	// de-emphasized relative to what this project's stack actually runs on.
 	// Revert path for any of these: /admin/skills.
-	{ label: "Postgres · Supabase" },
-	{ label: "Prisma · tRPC" },
-	{ label: "Platform engineering" },
+	{ label: "Postgres · Supabase", group: "BACKEND" },
+	{ label: "Prisma · tRPC", group: "BACKEND" },
+	{ label: "Platform engineering", group: "PLATFORM" },
 	{ label: "Observability" },
-	{ label: "CI / CD" },
+	{ label: "CI / CD", group: "PLATFORM" },
 	{ label: "Animation & motion" },
 	// Aug 2026 admin-instant-feedback-and-photoshop task: grouped with the
 	// existing visual/creative entry above, deliberately NOT the
@@ -332,8 +335,8 @@ const skills: { label: string }[] = [
 	// path: /admin/skills.
 	{ label: "Photography" },
 	{ label: "Photo editing" },
-	{ label: "Pandas · NumPy" },
-	{ label: "Matplotlib" },
+	{ label: "Pandas · NumPy", group: "BACKEND" },
+	{ label: "Matplotlib", group: "BACKEND" },
 	{ label: "SQLite · Cassandra" },
 ];
 
@@ -505,6 +508,7 @@ export async function seedSkills(db: PrismaClient) {
 			...skills.map((skill, index) => ({
 				kind: "SKILL" as const,
 				label: skill.label,
+				group: skill.group,
 				sortOrder: index,
 			})),
 			...favoriteTools.map((label, index) => ({
