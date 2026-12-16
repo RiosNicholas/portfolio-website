@@ -1,28 +1,29 @@
-import { pop, shareCard } from "~/lib/share-card";
+import { muted, shareCard } from "~/lib/share-card";
 
 export { contentType, size } from "~/lib/share-card";
 
 export const alt =
 	"Nicholas Rios - Software Engineer. Product Engineering, Frontend Architecture, Design Systems & Agentic AI.";
 
+const NAME_SIZE = 120;
+
 export default function OpengraphImage() {
 	return shareCard(
 		<div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
 			<div
 				style={{
-					fontSize: 112,
+					display: "flex",
+					flexDirection: "column",
+					fontSize: NAME_SIZE,
 					fontWeight: 700,
-					lineHeight: 1.05,
-					letterSpacing: -3, // tight display tracking, px at this size
+					lineHeight: 0.92,
+					letterSpacing: -NAME_SIZE * 0.04, // tight display tracking
 				}}
 			>
-				Software Engineer
+				<div>Nicholas</div>
+				<div>Rios</div>
 			</div>
-			{/* 29px is sized so the focus areas fit on one line. */}
-			<div style={{ fontSize: 29, fontWeight: 600, color: pop }}>
-				Product Engineering, Frontend Architecture, Design Systems &amp; Agentic
-				AI
-			</div>
+			<div style={{ fontSize: 34, color: muted }}>Software Engineer</div>
 		</div>,
 	);
 }
